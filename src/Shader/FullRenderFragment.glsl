@@ -116,11 +116,16 @@ vec3 GetDirLight(vec3 Normal, vec3 viewDir, vec4 diffuseColor, vec3 specularColo
 	vec3 localDiffuse;
 	vec3 localSpecular;
 
+	
 	vec3 lightDir = normalize(-direction.xyz);
+
+	//Diffuse calculation
 	float diff = max(dot(Normal, lightDir), 0.0);
 
-	vec3 reflectDir = reflect(-lightDir, Normal);
-	float spec = pow(max(dot(viewDir, reflectDir), 0.0), material.shininess);
+	//Specular calculation
+	vec3 halfwayDir = normalize(lightDir + viewDir);
+	//vec3 reflectDir = reflect(-lightDir, Normal);
+	float spec = pow(max(dot(Normal, halfwayDir), 0.0), material.shininess);
 
 	if (!material.useColor) {
 
@@ -146,10 +151,14 @@ vec3 GetPointLight(PointLight light, vec3 Normal, vec3 fragPos, vec3 viewDir, ve
 	vec3 specular;
 
 	vec3 lightToFragmentDirection = normalize(light.position - fs_in.FragPos);
+
+	//Diffuse calculation
 	float diff = max(dot(Normal, lightToFragmentDirection), 0.0);
 
-	vec3 reflectDir = reflect(-lightToFragmentDirection, Normal);
-	float spec = pow(max(dot(viewDir, reflectDir), 0.0), material.shininess);
+	//Specular calculation
+	vec3 halfwayDirection = normalize(lightToFragmentDirection + viewDir);
+	//vec3 reflectDir = reflect(-lightToFragmentDirection, Normal);
+	float spec = pow(max(dot(Normal, halfwayDirection), 0.0), material.shininess);
 
 	float dist = length(light.position - fs_in.FragPos);
 	float atenuation = 1.0 / (light.constant + light.linear * dist +  light.quadratic * (dist * dist)); 
@@ -182,10 +191,15 @@ vec3 GetSpotLight(SpotLight light, vec3 normal, vec3 fragPos, vec3 viewDir,  vec
 	vec3 specular;
 
 	vec3 lightToFragmentDirection = normalize(light.position - fs_in.FragPos);
+
+	//Diffuse calculation
 	float diff = max(dot(normal, lightToFragmentDirection), 0.0);
 
-	vec3 reflectDir = reflect(-lightToFragmentDirection, normal);
-	float spec = pow(max(dot(viewDir, reflectDir), 0.0), material.shininess);
+
+	//Specular calculation
+	//vec3 reflectDir = reflect(-lightToFragmentDirection, normal);
+	vec3 halfwayDirection = normalize(lightToFragmentDirection + normal);
+	float spec = pow(max(dot(normal, halfwayDirection), 0.0), material.shininess);
 
 	float dist = length(light.position - fs_in.FragPos);
 	float atenuation = 1.0 / (light.constant + light.linear * dist +  light.quadratic * (dist * dist)); 
