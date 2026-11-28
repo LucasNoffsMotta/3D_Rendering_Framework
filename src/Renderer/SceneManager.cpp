@@ -107,7 +107,7 @@ void SceneManager::LoadModelsAndSetPositions()
     //Obs: To render a framebuffer texture to a model, just Push new texture calling GetFramebufferTexture and make sure that the fbo is receiving data on the render pass
     cube->PushNewTexture(*ContentManager::GlobalRenderer->GetEnviromentMapTexture());
 
-    DynamicReflectiveObject = ContentManager::CreateEntity(NO_STENCIL_TEST, cube, glm::vec3(14, 2, 1), glm::vec3(1), 0, false, false);
+    DynamicReflectiveObject = ContentManager::CreateEntity(NO_STENCIL_TEST, cube, glm::vec3(-10, 2, 1), glm::vec3(1), 0, false, false);
 
     /*
     *   END OF REFLECTIVE OBJ
@@ -207,8 +207,9 @@ void SceneManager::LoadGlobalLigths()
     }
 }
 
-void SceneManager::InitScene()
+void SceneManager::InitScene(Window& window)
 {
+    this->window = &window;
     InitHierarchyStructs();
     LoadEmptyTreeBasedOnLevels();
     LoadShaderSingletons();
@@ -341,7 +342,13 @@ void SceneManager::RenderSceneOnEnviromentMap(glm::vec3 modelOrigin)
         ContentManager::GlobalRenderer->GetEnviromentMapTexture()->SetCubemapFaceToRenderOn(i);
         glClearColor(0, 0, 0, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+
+        //Deactivate reflective object to get a clean enviroment map
+        DynamicReflectiveObject->SetModelIsActive(false);
+
         RootNode->UpdateNode(false, true, view);
+
+        DynamicReflectiveObject->SetModelIsActive(true);
 
         if (!ContentManager::GlobalRenderer->screnShotTaken)
         {
@@ -379,31 +386,34 @@ void SceneManager::RenderSceneOnEnviromentMap(glm::vec3 modelOrigin)
     glViewport(0, 0, ContentManager::FRAMEBUFFER_SCREEN_SIZE_X, ContentManager::FRAMEBUFFER_SCREEN_SIZE_Y);
 }
 
-void SceneManager::RenderScene(Window& window)
+void SceneManager::UpdateSceneComponents()
 {
-    //Input updates
     ContentManager::GetGlobalRenderMode(ContentManager::Controllers["main"]);
     ContentManager::Controllers["main"]->GetMouseScreenPos();
     ContentManager::Controllers["main"]->GetInput();
     ContentManager::GlobalRenderer->GetInput();
+}
 
+void SceneManager::DrawToFramebuffer()
+{
     //First pass
     ContentManager::GlobalRenderer->BindFrameBuffer();
     ContentManager::GlobalRenderer->AttatchTextureToFramebuffer();
 
     glEnable(GL_DEPTH_TEST);
-    window.GL_ClearBuffers(0, 0, 0, 1.0f); //glClear Color, Stencil and Depth buffer
-     
+    this->window->GL_ClearBuffers(0, 0, 0, 1.0f); //glClear Color, Stencil and Depth buffer
+
     //Draw to framebuffer texture
     RootNode->UpdateNode(false, false);
 
     //Clear and unbind the fbo
     ContentManager::GlobalRenderer->UnbindFramebuffer();
 
-    window.GL_ClearBuffers(0, 0, 0, 1.0f); //glClear Color, Stencil and Depth buffer
+    this->window->GL_ClearBuffers(0, 0, 0, 1.0f); //glClear Color, Stencil and Depth buffer
+}
 
-    
-    
+void SceneManager::DrawToEnviromentMap()
+{
     //Second pass: Enviroment map - Render the scene 6x  
     ContentManager::GlobalRenderer->BindEnviromentFramebuffer();
 
@@ -411,23 +421,48 @@ void SceneManager::RenderScene(Window& window)
 
     //Clear and unbind the fbo
     ContentManager::GlobalRenderer->UnbindEnviromentFramebuffer();
-    window.GL_ClearBuffers(0, 0, 0, 1.0f); //glClear Color, Stencil and Depth buffer
+    this->window->GL_ClearBuffers(0, 0, 0, 1.0f); //glClear Color, Stencil and Depth buffer
+}
 
-    
-
+void SceneManager::DrawScene()
+{
     //Draw Scene nodes recursively:
     RootNode->UpdateNode(true, false);
+}
 
+void SceneManager::DrawRotatingModel()
+{
 
     glClear(GL_DEPTH_BUFFER_BIT);
 
     //Render rotating model
     ContentManager::GlobalRenderer->RenderDisplayModel(ContentManager::Shaders[eRenderMode::ModelDisplay]);
 
+}
+
+void SceneManager::DrawPostProcessTexture()
+{
+
     glDisable(GL_DEPTH_TEST);
 
     //Draw post processing texture
     ContentManager::GlobalRenderer->RenderFramebuffer(*ContentManager::Shaders[eRenderMode::PostProcessing]);
+}
+
+void SceneManager::RenderScene()
+{
+    //Input updates
+    UpdateSceneComponents();
+
+    DrawToFramebuffer();
+    
+    DrawToEnviromentMap();
+
+    DrawScene();
+
+    DrawRotatingModel();
+
+    DrawPostProcessTexture();
 }
 
 void SceneManager::LoadProjectionMatrix()

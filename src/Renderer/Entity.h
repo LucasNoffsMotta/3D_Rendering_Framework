@@ -55,6 +55,8 @@ public:
 	Model* GetModel();
 	glm::mat4 RotateMatrix(glm::mat4& modelMatrix);
 
+	void SetModelIsActive(bool isActive);
+
 	void Rotate(float angle);
 
 	glm::vec3 GetDirection();

@@ -23,6 +23,7 @@ private:
 	std::vector<Entity*> Entities;
 	std::vector<HierarchyLevel> hierarchy;
 	SceneNode* RootNode;
+	Window* window;
 
 	glm::vec3 sceneOrigin = glm::vec3(0.f);
 	glm::vec3 baseScale = glm::vec3(1);
@@ -49,8 +50,17 @@ private:
 	void RenderSceneOnEnviromentMap(glm::vec3 modelOrigin);
 
 
+	//Render scene steps
+	void UpdateSceneComponents();
+	void DrawToFramebuffer();
+	void DrawToEnviromentMap();
+	void DrawScene();
+	void DrawRotatingModel();
+	void DrawPostProcessTexture();
+
+
 
 public:
-	void InitScene();	
-	void RenderScene(Window& window);
+	void InitScene(Window& window);	
+	void RenderScene();
 };

@@ -71,7 +71,7 @@ int main()
     float camSpeed = 10.f;
 
     SceneManager scene = SceneManager();
-    scene.InitScene();
+    scene.InitScene(window);
     EditorUI::InitUI();
 
     while (!glfwWindowShouldClose(window.window))
@@ -84,7 +84,7 @@ int main()
         dt = currentFrame - lastFrame;
         lastFrame = currentFrame;
 
-        scene.RenderScene(window);
+        scene.RenderScene();
 
         if (ContentManager::Cameras["main"]->GetIsPaused())
         {

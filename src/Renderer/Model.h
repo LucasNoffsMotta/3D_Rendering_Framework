@@ -32,10 +32,13 @@ private:
     std::vector<Texture> loadMaterialTextures(aiMaterial* mat, aiTextureType type, eTextureType eType);
 
 
+
+
 public:
     float Pitch = 0.f;
     float Yaw = 270.f;
     float Roll = 0.f;
+    bool isActive = true;
 
     Model(const char* path)
     {

@@ -96,6 +96,11 @@ glm::mat4 Entity::RotateMatrix(glm::mat4& modelMatrix)
     return modelMatrix;
 }
 
+void Entity::SetModelIsActive(bool isActive)
+{
+    this->model->isActive = isActive;
+}
+
 void Entity::Rotate(float angle)
 {
     this->model->RotateRoll(angle);

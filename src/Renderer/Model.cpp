@@ -8,6 +8,8 @@ Model::Model()
 
 void Model::Draw(Shader& shader)
 {
+    if (!isActive) return;
+
 	for (unsigned int i = 0; i < meshes.size(); i++)
 		meshes[i].Draw(shader, useInstanced, instancesAmmount);
 }
