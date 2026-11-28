@@ -20,6 +20,7 @@ private:
 	Model* model;
 	glm::vec3 worldPosition;
 	glm::vec3 scale;
+
 	//If rotate Yaw, the front vector should rotate as well
 	//The Roll Axis should rotate around the front axis
 	glm::vec3 Front = glm::vec3(0, 0, 1);
@@ -55,6 +56,7 @@ public:
 	Model* GetModel();
 	glm::mat4 RotateMatrix(glm::mat4& modelMatrix);
 
+	bool& GetModelIsActive();
 	void SetModelIsActive(bool isActive);
 
 	void Rotate(float angle);
@@ -62,7 +64,7 @@ public:
 	glm::vec3 GetDirection();
 	void SetDisplayNormalsMode(bool displayNormals);
 	void FixModelRotationOnLoad(glm::vec3 axis, float offeset);
-
+	
 
 	void SetWorldPosition(glm::vec3& newPos);
 	void SetScale(glm::vec3& newScale);

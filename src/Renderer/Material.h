@@ -7,7 +7,7 @@ struct Material
 {
 	std::vector<Texture> textures;
 	glm::vec4 color;
-	float shininess = 20.f;
+	float shininess = 200.f;
 	float IndiceOfReflection = 0.f;
 	int hasTexture = 0;
 	int hasReflection = 0;
@@ -20,12 +20,12 @@ struct Material
 		color = _color;
 		shininess = _shininess;
 		IndiceOfReflection = IOR;
-		SetHasTexture();
-		SetHasReflection();
-		SetUseColor();
+		SetMaterialProperties();
 	}
 
 	Material() {}
+
+	float& GetShininess() { return this->shininess; }
 
 	void SetMaterialProperties()
 	{

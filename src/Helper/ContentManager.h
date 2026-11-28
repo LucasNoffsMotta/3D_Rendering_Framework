@@ -17,6 +17,7 @@
 #include "eRenderMode.h"
 #include "ePostProcessEffect.h"
 #include "../Renderer/Renderer.h"
+#include <unordered_map>
 
 
 
@@ -32,6 +33,7 @@ public:
 	static std::map<std::string, std::unique_ptr<SpotLight>> SpotLights;
 	static std::map<std::string, Model*> Models;	
 	static std::map<eHierarchyLevel, std::vector<Entity*>> Entities;
+	static std::unordered_map<int, Entity*> EntitiesByID;
 
 	static bool newEntityAdded;
 
@@ -44,6 +46,7 @@ public:
 	static const int SCR_WIDTH = 1800;
 	static const int SCR_HEIGHT = 1800;
 
+	static int GLOBAL_ENTITY_ID_COUNTER;
 	
 
 	static int FRAMEBUFFER_SCREEN_SIZE_X;
@@ -73,6 +76,7 @@ public:
 	static void SetGlobalRenderMode(eRenderMode mode);
 	static void SetPostProcessEffect(ePostProcessEffect effect);
 	static void GetGlobalRenderMode(InputManager* controller);
+	static Entity* GetEntityByID(int id);
 };
 
 

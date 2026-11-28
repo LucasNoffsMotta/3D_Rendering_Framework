@@ -47,7 +47,7 @@ public:
 
     Model();
     void Load2DQuadTextureMesh(std::string filePath, float uvFactor);
-    void Load2DQuadTextureMesh(Texture& texture, float uvFactor);
+    void Load2DQuadTextureMesh(Texture& texture, float shinines ,float uvFactor);
     void Load3DCubeMap(Texture& texture);
     void Load3DCube(Texture& texture);
  
@@ -57,6 +57,8 @@ public:
     bool useInstanced;
     void Draw(Shader& shader);
     void CreateInstancedModelMatrices(int amount);
+
+    std::vector<Mesh>& GetMeshes();
 
     void RotatePitch(float offSet);
     void RotateYaw(float offSet);

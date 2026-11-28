@@ -109,7 +109,7 @@ Mesh Model::processMesh(aiMesh* mesh, const aiScene* scene)
 
         if (AI_SUCCESS != aiGetMaterialFloat(material, AI_MATKEY_SHININESS, &shininess))
         {
-            shininess = 20.f;
+            shininess = 200.f;
         }
 
         if (AI_SUCCESS == material->Get(AI_MATKEY_COLOR_DIFFUSE, color))
@@ -163,7 +163,7 @@ void Model::Load2DQuadTextureMesh(std::string filePath, float uvFactor)
     meshes.push_back(mesh);
 }
 
-void Model::Load2DQuadTextureMesh(Texture& texture, float uvFactor)
+void Model::Load2DQuadTextureMesh(Texture& texture, float shinines, float uvFactor)
 {
     std::vector<Texture> textures;
     std::vector<Vertex> vertices = LoadCustomPrimitiveMesh(ePrimitive::Quad, uvFactor);
@@ -171,7 +171,7 @@ void Model::Load2DQuadTextureMesh(Texture& texture, float uvFactor)
     textures.push_back(texture);
 
     glm::vec4 color = glm::vec4(0);
-    float shininess = 10.f;
+    float shininess = shinines;
     float ior = 0;
 
     std::vector<unsigned int> indices = {
@@ -514,6 +514,11 @@ void Model::CreateInstancedModelMatrices(int amount)
         //model = glm::scale(model, glm::vec3(scale));
         instancesTranslationPtr++;
     }
+}
+
+std::vector<Mesh>& Model::GetMeshes()
+{
+    return this->meshes;
 }
 
 void Model::RotatePitch(float offSet)

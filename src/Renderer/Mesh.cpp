@@ -54,6 +54,11 @@ int Mesh::GetVAO()
 	return VAO;
 }
 
+Material& Mesh::GetMaterial()
+{
+	return this->material;
+}
+
 Mesh::Mesh(std::vector<Vertex>& vertices, std::vector<unsigned int>& indices, std::vector<Texture>& textures, glm::vec4& color, float shininess, float ior, int layouts)
 {
 	this->vertices = vertices;

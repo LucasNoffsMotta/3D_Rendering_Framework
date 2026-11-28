@@ -29,6 +29,7 @@ public:
     std::vector<Vertex>       vertices;
     std::vector<unsigned int> indices;
     Material material;
+    Material& GetMaterial();
     Mesh(std::vector<Vertex>& vertices, std::vector<unsigned int>& indices, std::vector<Texture>& textures, glm::vec4& color, float shininess, float ior, int layouts = 3);
     void Draw(Shader& shader, bool useInstanced, int instancedAmmount = 1);
 };

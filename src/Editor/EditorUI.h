@@ -4,6 +4,7 @@
 #include "imgui.h"
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_opengl3.h"
+#include "../Renderer/Entity.h"
 
 
 /// <summary>
@@ -27,7 +28,11 @@ public:
 
 	//DirLight
 	static void CreateLightDirectionOptions(std::string id);
-
 	static void CreateLightLinearAttenuationOption(std::string id);
 	static void CreateLightQuadraticAttenuationOption(std::string id);
+
+
+	//Entities
+	static void CreateEntitiesSelectionOptions();
+	static void CreateMeshReflectiveSliderOptions(Entity* entity);
 };

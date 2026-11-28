@@ -96,6 +96,11 @@ glm::mat4 Entity::RotateMatrix(glm::mat4& modelMatrix)
     return modelMatrix;
 }
 
+bool& Entity::GetModelIsActive()
+{
+    return this->model->isActive;
+}
+
 void Entity::SetModelIsActive(bool isActive)
 {
     this->model->isActive = isActive;

@@ -72,10 +72,13 @@ void SceneManager::LoadModelsAndSetPositions()
     *  TEXTURED FLOOR:
     */
 
-    Texture grassFloor = Texture("res/textures/grass_floor.jpg", true);
+    Texture grassFloor = Texture("res/textures/woodenFloor.jpg", true);
     grassFloor.SetTextureType(eTextureType::Diffuse);
     Model* floor = new Model();
-    floor->Load2DQuadTextureMesh(grassFloor, 500);
+    floor->Load2DQuadTextureMesh(grassFloor, 200, 500);
+    Texture specularFloor = grassFloor;
+    specularFloor.SetTextureType(eTextureType::Specular);
+    floor->PushNewTexture(specularFloor);
 
     /*
     *  END OF TEXTURED FLOOR!
@@ -86,7 +89,7 @@ void SceneManager::LoadModelsAndSetPositions()
     Model* skyBoxCube = new Model();
 
     Model* testCube = new Model();
-    Texture t = Texture("res/textures/woodenFloor.jpg");
+    Texture t = Texture("res/textures/grass_floor.jpg"); 
     testCube->Load3DCube(t);
 
     Texture sky = Texture();
@@ -132,19 +135,19 @@ void SceneManager::LoadModelsAndSetPositions()
     */
 
 
-   ContentManager::CreateEntity(NO_STENCIL_TEST, testCube, sceneOrigin, glm::vec3(1), 0, false, false);
+  // ContentManager::CreateEntity(NO_STENCIL_TEST, testCube, sceneOrigin, glm::vec3(1), 0, false, false);
     ContentManager::CreateEntity(NO_STENCIL_TEST, floor, sceneOrigin, glm::vec3(1000), 90, false, false);
     ContentManager::CreateEntity(NO_STENCIL_TEST, carModel, glm::vec3(7, 2.0, 1), glm::vec3(1), 0, false, false);
-   ContentManager::CreateEntity(NO_STENCIL_TEST, tree, glm::vec3(14, 1.0, 1), glm::vec3(1), 270, false, false);
+  // ContentManager::CreateEntity(NO_STENCIL_TEST, tree, glm::vec3(14, 1.0, 1), glm::vec3(1), 270, false, false);
 
-    ContentManager::CreateEntity(TRANSLUCID, transparentWindow, glm::vec3(10, 2, 1), glm::vec3(1), 0, false, true);
-    ContentManager::CreateEntity(TRANSLUCID, transparentWindow, glm::vec3(13, 2, 1), glm::vec3(1), 0, false, true);
-    ContentManager::CreateEntity(TRANSLUCID, transparentWindow, glm::vec3(15, 2, 1), glm::vec3(1), 0, false, true);
+   // ContentManager::CreateEntity(TRANSLUCID, transparentWindow, glm::vec3(10, 2, 1), glm::vec3(1), 0, false, true);
+  //  ContentManager::CreateEntity(TRANSLUCID, transparentWindow, glm::vec3(13, 2, 1), glm::vec3(1), 0, false, true);
+   // ContentManager::CreateEntity(TRANSLUCID, transparentWindow, glm::vec3(15, 2, 1), glm::vec3(1), 0, false, true);
 
-    ContentManager::CreateEntity(NO_STENCIL_TEST, spiderMan, glm::vec3(12, 2, 1), glm::vec3(1), 90, false, true);
-    ContentManager::CreateEntity(NO_STENCIL_TEST, grassModel, glm::vec3(1, 0.5, 1), glm::vec3(1), 90, false, true);
-    ContentManager::CreateEntity(NO_STENCIL_TEST, pumpkin, glm::vec3(0, 6.5, 0), glm::vec3(1), 0, false, false);
-    ContentManager::CreateEntity(NO_STENCIL_TEST, otherCube, glm::vec3(0, 2.5, 0), glm::vec3(1), 0, false, false);
+ //   ContentManager::CreateEntity(NO_STENCIL_TEST, spiderMan, glm::vec3(12, 2, 1), glm::vec3(1), 90, false, true);
+ //   ContentManager::CreateEntity(NO_STENCIL_TEST, grassModel, glm::vec3(1, 0.5, 1), glm::vec3(1), 90, false, true);
+ //   ContentManager::CreateEntity(NO_STENCIL_TEST, pumpkin, glm::vec3(0, 6.5, 0), glm::vec3(1), 0, false, false);
+ //   ContentManager::CreateEntity(NO_STENCIL_TEST, otherCube, glm::vec3(0, 2.5, 0), glm::vec3(1), 0, false, false);
     ContentManager::CreateEntity(SKY_BOX, skyBoxCube, sceneOrigin, glm::vec3(1), 0, false, false);
 
 

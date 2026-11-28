@@ -14,7 +14,8 @@ std::map<std::string, Model*>                                     ContentManager
 std::map<std::string, InputManager*>                              ContentManager::Controllers;
 GLFWwindow*                                                       ContentManager::mainWindow;
 std::map<eHierarchyLevel, std::vector<Entity*>>                   ContentManager::Entities;
-Renderer*                                                           ContentManager::GlobalRenderer;
+std::unordered_map<int, Entity*>                                  ContentManager::EntitiesByID;
+Renderer*                                                         ContentManager::GlobalRenderer;
 
 int                                                             ContentManager::FRAMEBUFFER_SCREEN_SIZE_X = 0;
 int                                                             ContentManager::FRAMEBUFFER_SCREEN_SIZE_Y = 0;
@@ -22,6 +23,7 @@ eRenderMode                                                     ContentManager::
 ePostProcessEffect                                              ContentManager::GlobalPostProcessMode;
 bool                                                            ContentManager::newEntityAdded = false;
 bool                                                            ContentManager::IsMouseEnabled = false;
+int                                                             ContentManager::GLOBAL_ENTITY_ID_COUNTER = 0;
 
 
 
@@ -91,6 +93,9 @@ Entity* ContentManager::CreateEntity(eHierarchyLevel level, Model* model, glm::v
     e->outline = outline;
     
     e->SetIsTranslucid(isTranslucid);
+    e->SetID(GLOBAL_ENTITY_ID_COUNTER);
+    EntitiesByID[GLOBAL_ENTITY_ID_COUNTER] = e;
+    GLOBAL_ENTITY_ID_COUNTER++;
     Entities[level].push_back(e);
     return e;
 }
@@ -157,5 +162,10 @@ void ContentManager::GetGlobalRenderMode(InputManager* controller)
     {
         ContentManager::GlobalRenderMode = eRenderMode::FullRender;
     }
+}
+
+Entity* ContentManager::GetEntityByID(int id)
+{
+    return ContentManager::EntitiesByID[id];
 }
 
