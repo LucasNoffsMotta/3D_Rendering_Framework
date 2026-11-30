@@ -35,6 +35,8 @@ public:
 	static std::map<eHierarchyLevel, std::vector<Entity*>> Entities;
 	static std::unordered_map<int, Entity*> EntitiesByID;
 
+	static glm::mat4 LightSpaceMatrix;
+
 	static bool newEntityAdded;
 
 	static eRenderMode GlobalRenderMode;
@@ -45,6 +47,8 @@ public:
 	static GLFWwindow* mainWindow;
 	static const int SCR_WIDTH = 1800;
 	static const int SCR_HEIGHT = 1800;
+
+	static const int SHADOWMAP_RESOLUTION = 1024;
 
 	static int GLOBAL_ENTITY_ID_COUNTER;
 	
@@ -68,7 +72,7 @@ public:
 	static void InitColors();
 	static Entity* CreateEntity(eHierarchyLevel level, Model* model, glm::vec3 pos, glm::vec3 scale, float rotation, bool outline, bool isTranslucid);
 	static void AddCamera(Camera* cam, std::string name);
-	static void AddPointLight(int index);
+	static PointLight* AddPointLight(int index);
 	static void AddSpotLight(int index);
 	static void AddDirectionalLight(int index);
 	static void AddController(std::string name);

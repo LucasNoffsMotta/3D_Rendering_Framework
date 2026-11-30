@@ -13,6 +13,7 @@ public:
 	static void Update();
 	static void ShowFps();
 	static void CountFrames(bool shouldCount, int& num);
+	static float FPS;
 };
 
 

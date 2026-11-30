@@ -38,6 +38,7 @@ public:
 
 	void GenerateFramebufferTexture(int width, int height);
 	void GenerateEnviromentMapTexture(int width, int height);
+	void GenerateDepthMapTexture(int width, int height);
 
 
 	Texture(const char* filename, bool repeat = false, bool flip = false);
@@ -46,6 +47,7 @@ public:
 
 	void AttatchToFramebuffer();
 	void AttatchCubemapFaceToFramebuffer();
+	void AttatchDepthMapToFramebuffer();
 	void SetCubemapFaceToRenderOn(int face);
 };
 

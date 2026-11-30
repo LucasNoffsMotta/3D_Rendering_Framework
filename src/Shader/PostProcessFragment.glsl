@@ -52,8 +52,14 @@ vec3 GetNightVisionEffect()
 
 void main()
 {
-     FragColor = vec4(texture(screenTexture, TextCoord));
-     return;
+//Debug: render depth map
+      float depthValue = texture(screenTexture, TextCoord).r;
+      FragColor = vec4(vec3(depthValue), 1.0);
+       return;
+
+//     FragColor = vec4(texture(screenTexture, TextCoord));
+//     return;
+//
     vec2 offsets[9] = vec2[](
         vec2(-offset,  offset), // top-left
         vec2( 0.0f,    offset), // top-center

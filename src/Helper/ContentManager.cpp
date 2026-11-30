@@ -24,6 +24,7 @@ ePostProcessEffect                                              ContentManager::
 bool                                                            ContentManager::newEntityAdded = false;
 bool                                                            ContentManager::IsMouseEnabled = false;
 int                                                             ContentManager::GLOBAL_ENTITY_ID_COUNTER = 0;
+glm::mat4                                                       ContentManager::LightSpaceMatrix = glm::mat4(1.f);
 
 
 
@@ -106,9 +107,10 @@ void ContentManager::AddCamera(Camera* cam, std::string name)
     ContentManager::Cameras[name] = cam;
 }
 
-void ContentManager::AddPointLight(int index)
+PointLight* ContentManager::AddPointLight(int index)
 {
     ContentManager::PointLights[std::to_string(index)] = new PointLight(index, eLightType::Point);
+    return  ContentManager::PointLights[std::to_string(index)];
 }
 
 void ContentManager::AddSpotLight(int index)

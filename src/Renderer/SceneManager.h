@@ -28,6 +28,7 @@ private:
 	glm::vec3 sceneOrigin = glm::vec3(0.f);
 	glm::vec3 baseScale = glm::vec3(1);
 	glm::mat4 Projection;
+	glm::mat4 LightMapProjection;
 	std::vector<BaseLight*> GlobalLights;
 	
 	//FBO Test
@@ -51,6 +52,7 @@ private:
 
 
 	//Render scene steps
+	void DrawShadowMap();
 	void UpdateSceneComponents();
 	void DrawToFramebuffer();
 	void DrawToEnviromentMap();

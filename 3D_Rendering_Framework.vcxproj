@@ -109,6 +109,8 @@
     <None Include="src\Shader\OutLineColor.glsl" />
     <None Include="src\Shader\NoLightsNoTexture_Frag.glsl" />
     <None Include="src\Shader\RenderNormals_Frag.glsl" />
+    <None Include="src\Shader\ShadowMapFragment.glsl" />
+    <None Include="src\Shader\ShadowMapVertex.glsl" />
     <None Include="src\Shader\SkyBoxFragment.glsl" />
     <None Include="src\Shader\SkyBoxVertex.glsl" />
   </ItemGroup>

@@ -5,6 +5,7 @@
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_opengl3.h"
 #include "../Renderer/Entity.h"
+#include "../Helper/TimeHelper.h"
 
 
 /// <summary>
@@ -35,4 +36,8 @@ public:
 	//Entities
 	static void CreateEntitiesSelectionOptions();
 	static void CreateMeshReflectiveSliderOptions(Entity* entity);
+
+	//Show info
+	static void ShowAppInfo();
+	static void DisplayCameraInfo();
 };

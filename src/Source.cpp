@@ -85,13 +85,15 @@ int main()
         lastFrame = currentFrame;
 
         scene.RenderScene();
+        EditorUI::StartUIFrame();
 
         if (ContentManager::Cameras["main"]->GetIsPaused())
         {
-            EditorUI::StartUIFrame();
             EditorUI::ShowMainMenu();
-            EditorUI::EndUIFrame();
         }
+
+        EditorUI::ShowAppInfo();
+        EditorUI::EndUIFrame();
 
         //Important:
         //For the framebuffer work properly, it is necessary to set get the screen size in pixels and pass it on the gl calls

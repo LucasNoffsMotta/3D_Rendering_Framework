@@ -322,5 +322,11 @@
     <None Include="src\Shader\3DVertex_DisplayRotatingModel.glsl">
       <Filter>Resource Files\Shaders</Filter>
     </None>
+    <None Include="src\Shader\ShadowMapFragment.glsl">
+      <Filter>Resource Files\Shaders</Filter>
+    </None>
+    <None Include="src\Shader\ShadowMapVertex.glsl">
+      <Filter>Resource Files\Shaders</Filter>
+    </None>
   </ItemGroup>
 </Project>

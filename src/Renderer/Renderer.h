@@ -33,11 +33,14 @@ private:
 	unsigned int uboMatrices; //Update the buffer data here and all the shader programs will be updated!
 	unsigned int uboDirLight; //Update the buffer data here and all the shader programs will be updated!
 
+	unsigned int depthMapFbo;
+	unsigned int depthMapRenderBuffer;
+
 	/// <summary>
 	/// Dont forget to attatch it to the framebuffer.
 	/// </summary>
 	Texture* frameBufferTexture;
-
+	Texture* shadowMapTexture;
 
 	Texture* enviromentMapTexture;
 
@@ -78,6 +81,16 @@ public:
 
 	void InitEnviromentFramebuffer();
 	void InitEnviromentRenderbuffer();
+
+	//Depth map
+	void InitDepthMapFbo();
+	void BindDepthMapFramebuffer();
+	void InitDepthMapTexture();
+	void AttatchDepthMapToFramebuffer();
+
+
+	void RenderAllEntities(Shader* shader);
+
 
 	void BindFrameBuffer();
 	void UnbindFramebuffer();
