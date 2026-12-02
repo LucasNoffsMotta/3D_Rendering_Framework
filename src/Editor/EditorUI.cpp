@@ -302,9 +302,15 @@ void EditorUI::ShowAppInfo()
 {
     Camera* cam = ContentManager::Cameras["main"];
     glm::vec3 camPos = cam->CameraPos;
+    ImGui::BeginGroup();
     ImGui::Text(std::string("FPS: " + std::to_string(TimeHelper::FPS)).c_str());
     ImGui::Text(std::string("Camera X: " + std::to_string(cam->CameraPos.x)).c_str());
     ImGui::Text(std::string("Camera Y: " + std::to_string(cam->CameraPos.y)).c_str());
     ImGui::Text(std::string("Camera Z: " + std::to_string(cam->CameraPos.z)).c_str());
+    ImGui::Separator();
+    ImGui::Text(std::string("Camera Direction X: " + std::to_string(cam->CameraFront.x)).c_str());
+    ImGui::Text(std::string("Camera Direction Y: " + std::to_string(cam->CameraFront.y)).c_str());
+    ImGui::Text(std::string("Camera DirectionZ: " + std::to_string(cam->CameraFront.z)).c_str());
+    ImGui::EndGroup();
 }
 
