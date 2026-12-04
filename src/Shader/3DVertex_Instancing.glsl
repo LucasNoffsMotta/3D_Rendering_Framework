@@ -12,7 +12,8 @@ out VS_OUT
      vec3 FragmentShader_Normal;
      vec4 GeometryShader_normal;
      vec2 texCoord;
-         mat4 View;
+     mat4 View;
+     vec4 FragPosLightSpace;
 } vs_out;
 
 

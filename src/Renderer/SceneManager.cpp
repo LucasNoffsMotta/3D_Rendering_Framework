@@ -406,7 +406,7 @@ void SceneManager::DrawShadowMap()
     Shader* shader = RootShaderMap[eRenderMode::ShadowMap];
     shader->Activate();
     shader->SetUniformMatrix4fv("lightSpaceMatrix", ContentManager::LightSpaceMatrix);
-    
+
     glViewport(0, 0, ContentManager::SHADOWMAP_RESOLUTION, ContentManager::SHADOWMAP_RESOLUTION);
     ContentManager::GlobalRenderer->BindDepthMapFramebuffer();
     glClear(GL_DEPTH_BUFFER_BIT);
@@ -479,11 +479,11 @@ void SceneManager::DrawPostProcessTexture()
 
 void SceneManager::UpdateShadowMapView()
 {
-        glm::mat4 lightProjection = glm::ortho(-10.0f, 10.0f, -10.0f, 10.0f, 1.f, 9.5f);
+    glm::mat4 lightProjection = glm::ortho(-10.0f, 10.0f, -10.0f, 10.0f, 1.f, 9.5f);
 
     glm::mat4 lightView = glm::lookAt(
-        glm::vec3(7, 7, 1),
-        glm::vec3(0.0f, 0.0f, 0.0f),
+        glm::vec3(7, 10, 1),
+        ContentManager::DirectionalLights["0"]->GetDirection(),
         glm::vec3(0, 1, 0)
     );
 
@@ -494,6 +494,8 @@ void SceneManager::RenderScene()
 {
     //Input updates
     UpdateSceneComponents();
+
+    UpdateShadowMapView();
 
     glEnable(GL_DEPTH_TEST);
 
@@ -513,11 +515,14 @@ void SceneManager::RenderScene()
     DrawPostProcessTexture();
 }
 
+
+
 void SceneManager::LoadProjectionMatrix()
 {
     float near_plane = 0.1f, far_plane = 6000.f;
 
     Projection = glm::mat4(1.0f);
+
     Projection = glm::perspective(glm::radians(45.0f), (float)ContentManager::FRAMEBUFFER_SCREEN_SIZE_X / ContentManager::FRAMEBUFFER_SCREEN_SIZE_Y, near_plane, far_plane);
 
     glm::mat4 lightProjection = glm::ortho(-10.0f, 10.0f, -10.0f, 10.0f, 1.f, 9.5f);

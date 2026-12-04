@@ -8,14 +8,6 @@ struct RenderMode {
 	 int Full_LightsAndReflection;
 };
 
-//layout (std140) uniform DirLight
-//{
-//	vec4 direction;
-//    vec4 ambient;
-//    vec4 diffuse;
-//    vec4 specular;
-//};
-//
 
 layout (std140) uniform DirLight
 {
@@ -24,12 +16,6 @@ layout (std140) uniform DirLight
     vec3 diffuse;
     vec3 specular;
 };
-
-
-//uniform		vec3 direction;
-// uniform   vec3 ambient;
-// uniform   vec3 diffuse;
-// uniform   vec3 specular;
 
 
 uniform RenderMode rm;
@@ -86,6 +72,7 @@ uniform vec3 viewPos;
 uniform int hasTexture;
 uniform int HasReflectionTexture;
 
+
 in VS_OUT
 {
      vec3 position;
@@ -94,6 +81,7 @@ in VS_OUT
      vec4 GeometryShader_normal;
      vec2 texCoord;
 	 mat4 View;
+	 vec4 FragPosLightSpace;
 } fs_in;
 
 
@@ -308,8 +296,6 @@ void main()
 
 		return;
 	}
-
-
 
 	if (rm.Full_LightsAndReflection == 1 && HasReflectionTexture == 1) {
 		vec3 I = normalize(fs_in.position);
