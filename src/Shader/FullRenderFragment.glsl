@@ -99,13 +99,14 @@ float LinearizeDepth(float depth)
 }
 
 
-float ShadowCalculation(vec4 fragPosLightSpace)
+float ShadowCalculation(vec4 fragPosLightSpace, vec3 lightDir)
 {
     vec3 projCoords = fragPosLightSpace.xyz / fragPosLightSpace.w;
 	projCoords = projCoords * 0.5 + 0.5; 
 	float closestDepth = texture(material.texture_shadowmap, projCoords.xy).r;  
 	float currentDepth = projCoords.z;  
-	float shadow = currentDepth > closestDepth  ? 1.0 : 0.0;  
+	float bias = max(0.05 * (1.0 - dot(fs_in.FragmentShader_Normal, lightDir)), 0.005);  
+	float shadow = currentDepth - bias > closestDepth  ? 1.0 : 0.0;  
 
 	if (material.castShadow) return shadow;
 	else
@@ -132,7 +133,7 @@ vec3 GetDirLight(vec3 Normal, vec3 viewDir, vec4 diffuseColor, vec3 specularColo
 	float spec = pow(max(dot(Normal, halfwayDir), 0.0), material.shininess);
 
 	//Shadow
-	float shadow = ShadowCalculation(fs_in.FragPosLightSpace);
+	float shadow = ShadowCalculation(fs_in.FragPosLightSpace, lightDir);
 
 
 
