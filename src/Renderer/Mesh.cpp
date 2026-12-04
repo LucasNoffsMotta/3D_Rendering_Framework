@@ -73,11 +73,6 @@ void Mesh::Draw(Shader& shader, bool useInstanced, int instancedAmmount)
 	unsigned int diffuseNr = 1;
 	unsigned int specularNr = 1;
 
-
-	//Count number of textures used, so then it will be possible to properly clean the shader program:
-	int totalActiveTextureUnits = 0;
-
-
 	shader.Activate();
 	shader.SetUniformInt("hasTexture", this->material.hasTexture);
 	shader.SetUniformInt("material.useColor", this->material.useColor);
@@ -86,13 +81,11 @@ void Mesh::Draw(Shader& shader, bool useInstanced, int instancedAmmount)
 	shader.SetUniformFloat("material.ior", 0.5f); 	// material.IndiceOfReflection
 	shader.SetUniformFloat("material.shininess", material.shininess);
 	shader.SetUniformInt("material.useSpecular", material.useSpecular);
-
+	shader.SetUniformInt("material.castShadow", material.castShadow);
 
 	for (unsigned int i = 0; i < material.textures.size(); i++)
 	{
 		material.textures[i].ActiveTextureUnit(i);
-		totalActiveTextureUnits++;
-
 		material.textures[i].BindTexture();
 		std::string number;
 		std::string name = material.textures[i].TextureTypeToUniform(material.textures[i].type);
@@ -105,6 +98,11 @@ void Mesh::Draw(Shader& shader, bool useInstanced, int instancedAmmount)
 		else if (material.textures[i].type == eTextureType::Specular)
 		{
 			number = std::to_string(specularNr++);
+		}
+
+		else if (material.textures[i].type == eTextureType::ShadowMap)
+		{
+			shader.SetUniformInt("material.texture_shadowmap", i);
 		}
 
 		else if (material.textures[i].type == eTextureType::Diffuse_CubeMap)
@@ -139,11 +137,4 @@ void Mesh::Draw(Shader& shader, bool useInstanced, int instancedAmmount)
 	glActiveTexture(GL_TEXTURE0);
 	glBindTexture(GL_TEXTURE_2D, 0);
 
-
-	////This code is being called a lot of times on random moments
-	//for (int i = 0; i < totalActiveTextureUnits; i++)
-	//{
-	//	glActiveTexture(GL_TEXTURE0 + i);
-	//	glBindTexture(GL_TEXTURE_2D, 0);
-	//}
 }

@@ -13,6 +13,7 @@ struct Material
 	int hasReflection = 0;
 	int useColor = 1;
 	bool useSpecular = false;
+	bool castShadow = true;
 
 	Material(std::vector<Texture> _textures, glm::vec4 _color, float _shininess, float IOR)
 	{
@@ -33,6 +34,12 @@ struct Material
 		SetHasReflection();
 		SetUseColor();
 		SetUseSpecular();
+		SetCastShadow();
+	}
+
+	void SetCastShadow()
+	{
+		castShadow = true;
 	}
 
 	void SetUseSpecular()

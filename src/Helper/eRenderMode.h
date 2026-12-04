@@ -14,5 +14,5 @@ enum eRenderMode :uint8_t {
 	PostProcessing,
 	PostProcessingOnModel,
 	ModelDisplay,
-	ShadowMap
+	ShadowMap_Debug
 };

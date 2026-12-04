@@ -29,9 +29,11 @@ struct Material {
     sampler2D texture_specular1;
 	sampler2D texture_specular2;
 	samplerCube skybox; 
+	sampler2D texture_shadowmap;
 	vec4 color;
 	bool useColor;
 	bool useSpecular;
+	bool castShadow;
 }; 
   
 uniform Material material;
@@ -72,7 +74,6 @@ uniform vec3 viewPos;
 uniform int hasTexture;
 uniform int HasReflectionTexture;
 
-
 in VS_OUT
 {
      vec3 position;
@@ -98,6 +99,22 @@ float LinearizeDepth(float depth)
 }
 
 
+float ShadowCalculation(vec4 fragPosLightSpace)
+{
+    vec3 projCoords = fragPosLightSpace.xyz / fragPosLightSpace.w;
+	projCoords = projCoords * 0.5 + 0.5; 
+	float closestDepth = texture(material.texture_shadowmap, projCoords.xy).r;  
+	float currentDepth = projCoords.z;  
+	float shadow = currentDepth > closestDepth  ? 1.0 : 0.0;  
+
+	if (material.castShadow) return shadow;
+	else
+	{
+		return 0;
+	}
+}
+
+
 vec3 GetDirLight(vec3 Normal, vec3 viewDir, vec4 diffuseColor, vec3 specularColor)
 {
 	vec3 localAmbient;
@@ -112,8 +129,12 @@ vec3 GetDirLight(vec3 Normal, vec3 viewDir, vec4 diffuseColor, vec3 specularColo
 
 	//Specular calculation
 	vec3 halfwayDir = normalize(lightDir + viewDir);
-	//vec3 reflectDir = reflect(-lightDir, Normal);
 	float spec = pow(max(dot(Normal, halfwayDir), 0.0), material.shininess);
+
+	//Shadow
+	float shadow = ShadowCalculation(fs_in.FragPosLightSpace);
+
+
 
 	if (!material.useColor) {
 
@@ -129,7 +150,7 @@ vec3 GetDirLight(vec3 Normal, vec3 viewDir, vec4 diffuseColor, vec3 specularColo
 		localSpecular = specular.rgb * spec * material.color.rgb;
 	}
 
-	return localAmbient + localDiffuse + localSpecular;
+	return (localAmbient + (1.0f - shadow) * (localDiffuse + localSpecular));
 }
 
 vec3 GetPointLight(PointLight light, vec3 Normal, vec3 fragPos, vec3 viewDir, vec4 diffuseColor, vec3 specularColor)

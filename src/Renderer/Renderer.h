@@ -87,6 +87,7 @@ public:
 	void BindDepthMapFramebuffer();
 	void InitDepthMapTexture();
 	void AttatchDepthMapToFramebuffer();
+	Texture* GetShadowMapTexture() { return shadowMapTexture; }
 
 
 	void RenderAllEntities(Shader* shader);

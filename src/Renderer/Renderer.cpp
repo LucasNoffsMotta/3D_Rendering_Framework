@@ -220,12 +220,14 @@ void Renderer::InitDepthMapTexture()
 {
     shadowMapTexture = new Texture();
     shadowMapTexture->GenerateDepthMapTexture(ContentManager::SHADOWMAP_RESOLUTION, ContentManager::SHADOWMAP_RESOLUTION);
+    shadowMapTexture->SetTextureType(eTextureType::ShadowMap);
 }
 
 void Renderer::AttatchDepthMapToFramebuffer()
 {
     shadowMapTexture->AttatchDepthMapToFramebuffer();
 }
+
 
 void Renderer::RenderAllEntities(Shader* shader)
 {

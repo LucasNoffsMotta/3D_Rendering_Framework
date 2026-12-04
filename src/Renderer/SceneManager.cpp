@@ -53,10 +53,10 @@ void SceneManager::LoadShaderSingletons()
         "src/Shader/3DFragment_Texture.glsl",
         eRenderMode::ModelDisplay);
 
-    RootShaderMap[eRenderMode::ShadowMap] = ContentManager::LoadShader(
+    RootShaderMap[eRenderMode::ShadowMap_Debug] = ContentManager::LoadShader(
         "src/Shader/ShadowMapVertex.glsl",
         "src/Shader/ShadowMapFragment.glsl",
-        eRenderMode::ShadowMap);
+        eRenderMode::ShadowMap_Debug);
 }
 
 void SceneManager::LoadModelsAndSetPositions()
@@ -84,6 +84,8 @@ void SceneManager::LoadModelsAndSetPositions()
     Texture specularFloor = grassFloor;
     specularFloor.SetTextureType(eTextureType::Specular);
     floor->PushNewTexture(specularFloor);
+    floor->PushNewTexture(*ContentManager::GlobalRenderer->GetShadowMapTexture());
+    carModel->PushNewTexture(*ContentManager::GlobalRenderer->GetShadowMapTexture());
 
     /*
     *  END OF TEXTURED FLOOR!
@@ -113,7 +115,7 @@ void SceneManager::LoadModelsAndSetPositions()
     //Pushing the skybox texture to create reflection effect (used as a texture on those models, shader use this texture to sample values from)
     //Test: Enviroment map texture 
     //Obs: To render a framebuffer texture to a model, just Push new texture calling GetFramebufferTexture and make sure that the fbo is receiving data on the render pass
-   // cube->PushNewTexture(*ContentManager::GlobalRenderer->GetEnviromentMapTexture());
+    //cube->PushNewTexture(*ContentManager::GlobalRenderer->GetEnviromentMapTexture());
 
     //DynamicReflectiveObject = ContentManager::CreateEntity(NO_STENCIL_TEST, cube, glm::vec3(-10, 2, 1), glm::vec3(1), 0, false, false);
 
@@ -297,22 +299,25 @@ void SceneManager::FillSceneTree(SceneNode* node)
 
 void SceneManager::InitFramebuffer()
 {
+    //Regular FBO to create post process effects
     ContentManager::GlobalRenderer = new Renderer();
     ContentManager::GlobalRenderer->InitFrameBuffer();
     ContentManager::GlobalRenderer->InitRenderBuffer(ContentManager::FRAMEBUFFER_SCREEN_SIZE_X, ContentManager::FRAMEBUFFER_SCREEN_SIZE_Y);
     ContentManager::GlobalRenderer->InitFramebufferTexture();
-    ContentManager::GlobalRenderer->InitDepthMapFbo();
 
+    //Shadowmap FBO
+    ContentManager::GlobalRenderer->InitDepthMapFbo();
     ContentManager::GlobalRenderer->BindDepthMapFramebuffer();
     ContentManager::GlobalRenderer->InitDepthMapTexture();
     ContentManager::GlobalRenderer->AttatchDepthMapToFramebuffer();
     ContentManager::GlobalRenderer->UnbindFramebuffer();
 
-
+    //Enviroment Map FBO
     //ContentManager::GlobalRenderer->InitEnviromentFramebuffer();
     //ContentManager::GlobalRenderer->InitEnviromentRenderbuffer();
     //ContentManager::GlobalRenderer->InitEnviromentMapTexture();
 
+    //To debug or create a small quad effect viewer:
     ContentManager::GlobalRenderer->InitFrameBufferScreenQuad();
     //ContentManager::GlobalRenderer->AttatchEnviromentMapToFramebuffer();
 }
@@ -403,7 +408,7 @@ void SceneManager::RenderSceneOnEnviromentMap(glm::vec3 modelOrigin)
 
 void SceneManager::DrawShadowMap()
 {
-    Shader* shader = RootShaderMap[eRenderMode::ShadowMap];
+    Shader* shader = RootShaderMap[eRenderMode::ShadowMap_Debug];
     shader->Activate();
     shader->SetUniformMatrix4fv("lightSpaceMatrix", ContentManager::LightSpaceMatrix);
 
@@ -471,8 +476,6 @@ void SceneManager::DrawRotatingModel()
 
 void SceneManager::DrawPostProcessTexture()
 {
-
-
     //Draw post processing texture
     ContentManager::GlobalRenderer->RenderFramebuffer(*ContentManager::Shaders[eRenderMode::PostProcessing]);
 }
@@ -509,8 +512,6 @@ void SceneManager::RenderScene()
 
     DrawRotatingModel();
 
-
-
     glDisable(GL_DEPTH_TEST);
     DrawPostProcessTexture();
 }
@@ -535,7 +536,7 @@ void SceneManager::LoadProjectionMatrix()
 
     ContentManager::LightSpaceMatrix = lightProjection * lightView;
 
-    //Cubemap aspect ration and projection: 1:1, 90 radians
+    //Cubemap aspect ratio and projection: 1:1, 90 radians
     //Maybe: Try to render using only model / view matrix, without projection!
 }
 

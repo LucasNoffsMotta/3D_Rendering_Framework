@@ -8,7 +8,8 @@ in VS_OUT {
      vec3 FragmentShader_Normal;
      vec4 GeometryShader_normal;
      vec2 texCoord;
-         mat4 View;
+     mat4 View;
+     vec4 FragPosLightSpace;
 } gs_in[];
 
 out vec3 vsColor;
