@@ -31,7 +31,7 @@ private:
 
 
 	int Index;
-	eHierarchyLevel HIERARCHY_LEVEL = eHierarchyLevel::NO_STENCIL_TEST;
+
 
 	//Spring Arm: Distance from the object, relative position from the object
 
@@ -41,6 +41,7 @@ private:
 	bool isTranslucid;
 
 public:
+	eHierarchyLevel HIERARCHY_LEVEL = eHierarchyLevel::NO_STENCIL_TEST;
 	bool displayNormals = false;
 	Camera* attachedCamera;
 	glm::mat4 modelMatrix = glm::mat4(1);

@@ -238,7 +238,11 @@ void Renderer::RenderAllEntities(Shader* shader)
         modelMatrix = i->second->RotateMatrix(modelMatrix);
         modelMatrix = glm::scale(modelMatrix, i->second->GetScale() * glm::vec3(1));
         shader->SetUniformMatrix4fv("model", modelMatrix);
-        i->second->Draw(shader);
+
+        if (i->second->HIERARCHY_LEVEL != eHierarchyLevel::SKY_BOX)
+        {
+            i->second->Draw(shader);
+        }
     }
 }
 

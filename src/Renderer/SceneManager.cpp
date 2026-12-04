@@ -482,7 +482,7 @@ void SceneManager::DrawPostProcessTexture()
 
 void SceneManager::UpdateShadowMapView()
 {
-    glm::mat4 lightProjection = glm::ortho(-10.0f, 10.0f, -10.0f, 10.0f, 1.f, 9.5f);
+    glm::mat4 lightProjection = glm::ortho(-10.0f, 10.0f, -10.0f, 10.0f, 1.f, 20.5f);
 
     glm::mat4 lightView = glm::lookAt(
         glm::vec3(7, 10, 1),
