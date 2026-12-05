@@ -5,6 +5,7 @@
 float TimeHelper::CurrentFrame = 0.f;
 float TimeHelper::LastFrame = 0.f;
 float TimeHelper::dt = 0.f;
+float TimeHelper::FPS;
 
 
 float TimeHelper::GetDeltaTime()
@@ -21,8 +22,8 @@ void TimeHelper::Update()
 
 void TimeHelper::ShowFps()
 {
-	float fps = 1 / dt;
-	std::cout << "FPS: " << fps << std::endl;
+	FPS = std::round(1 / dt);
+	std::cout << "FPS: " << FPS << std::endl;
 }
 
 void TimeHelper::CountFrames(bool shouldCount, int& num)

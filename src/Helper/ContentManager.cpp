@@ -3,18 +3,19 @@
 
 
 
-std::map<eRenderMode, Shader*>                                    ContentManager::Shaders;
-std::map<std::string, glm::vec3>                                  ContentManager::Colors;
-std::map<std::string, Camera*>                                    ContentManager::Cameras;
-std::map<std::string, Texture*>                                   ContentManager::Textures;
-std::map<std::string, PointLight*>                                ContentManager::PointLights;
-std::map<std::string, std::unique_ptr<SpotLight>>                 ContentManager::SpotLights;
-std::map<std::string, std::unique_ptr<DirectionalLight>>          ContentManager::DirectionalLights;
-std::map<std::string, Model*>                                     ContentManager::Models;
-std::map<std::string, InputManager*>                              ContentManager::Controllers;
-GLFWwindow*                                                       ContentManager::mainWindow;
-std::map<eHierarchyLevel, std::vector<Entity*>>                   ContentManager::Entities;
-Renderer*                                                           ContentManager::GlobalRenderer;
+std::unordered_map<eRenderMode, Shader*>                                    ContentManager::Shaders;
+std::unordered_map<std::string, glm::vec3>                                  ContentManager::Colors;
+std::unordered_map<std::string, Camera*>                                    ContentManager::Cameras;
+std::unordered_map<std::string, Texture*>                                   ContentManager::Textures;
+std::unordered_map<std::string, PointLight*>                                ContentManager::PointLights;
+std::unordered_map<std::string, std::unique_ptr<SpotLight>>                 ContentManager::SpotLights;
+std::unordered_map<std::string, std::unique_ptr<DirectionalLight>>          ContentManager::DirectionalLights;
+std::unordered_map<std::string, Model*>                                     ContentManager::Models;
+std::unordered_map<std::string, InputManager*>                              ContentManager::Controllers;
+GLFWwindow*                                                                 ContentManager::mainWindow;
+std::unordered_map<eHierarchyLevel, std::vector<Entity*>>                   ContentManager::Entities;
+std::unordered_map<int, Entity*>                                            ContentManager::EntitiesByID;
+Renderer*                                                                   ContentManager::GlobalRenderer;
 
 int                                                             ContentManager::FRAMEBUFFER_SCREEN_SIZE_X = 0;
 int                                                             ContentManager::FRAMEBUFFER_SCREEN_SIZE_Y = 0;
@@ -22,6 +23,8 @@ eRenderMode                                                     ContentManager::
 ePostProcessEffect                                              ContentManager::GlobalPostProcessMode;
 bool                                                            ContentManager::newEntityAdded = false;
 bool                                                            ContentManager::IsMouseEnabled = false;
+int                                                             ContentManager::GLOBAL_ENTITY_ID_COUNTER = 0;
+glm::mat4                                                       ContentManager::LightSpaceMatrix = glm::mat4(1.f);
 
 
 
@@ -88,9 +91,12 @@ Entity* ContentManager::CreateEntity(eHierarchyLevel level, Model* model, glm::v
     e->SetWorldPosition(pos);
     e->SetScale(scale);
     e->Rotate(rotation);
-    e->outline = outline;
+    e->SetOutline(outline);
     
     e->SetIsTranslucid(isTranslucid);
+    e->SetID(GLOBAL_ENTITY_ID_COUNTER);
+    EntitiesByID[GLOBAL_ENTITY_ID_COUNTER] = e;
+    GLOBAL_ENTITY_ID_COUNTER++;
     Entities[level].push_back(e);
     return e;
 }
@@ -101,9 +107,10 @@ void ContentManager::AddCamera(Camera* cam, std::string name)
     ContentManager::Cameras[name] = cam;
 }
 
-void ContentManager::AddPointLight(int index)
+PointLight* ContentManager::AddPointLight(int index)
 {
     ContentManager::PointLights[std::to_string(index)] = new PointLight(index, eLightType::Point);
+    return  ContentManager::PointLights[std::to_string(index)];
 }
 
 void ContentManager::AddSpotLight(int index)
@@ -157,5 +164,10 @@ void ContentManager::GetGlobalRenderMode(InputManager* controller)
     {
         ContentManager::GlobalRenderMode = eRenderMode::FullRender;
     }
+}
+
+Entity* ContentManager::GetEntityByID(int id)
+{
+    return ContentManager::EntitiesByID[id];
 }
 

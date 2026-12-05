@@ -33,10 +33,6 @@ glm::vec3& DirectionalLight::GetDirection()
 	return direction;
 }
 
-void Entity::SetDisplayNormalsMode(bool displayNormals)
-{
-	this->displayNormals = displayNormals;
-}
 
 eLightType DirectionalLight::GetLightType()
 {

@@ -16,6 +16,11 @@ glm::vec3 Entity::GetWorldPosition()
     return this->worldPosition;
 }
 
+void Entity::SetDisplayNormalsMode(bool displayNormals)
+{
+    this->displayNormals = displayNormals;
+}
+
 glm::vec3 Entity::GetScale()
 {
     return this->scale;
@@ -81,7 +86,7 @@ glm::mat4 Entity::RotateMatrix(glm::mat4& modelMatrix)
 {
     float pitch = glm::radians(this->model->Pitch);
     float yaw = glm::radians(this->model->Yaw); 
-    float roll = glm::radians(this->model->Roll);
+    float roll = glm::radians(this->model->GetRoll());
 
     Front.x = cos(yaw * cos(pitch));
     Front.y = sin(pitch);
@@ -96,6 +101,16 @@ glm::mat4 Entity::RotateMatrix(glm::mat4& modelMatrix)
     return modelMatrix;
 }
 
+bool& Entity::GetModelIsActive()
+{
+    return this->model->GetModelIsActive();
+}
+
+void Entity::SetModelIsActive(bool isActive)
+{
+    this->model->SetModelIsActive(isActive);
+}
+
 void Entity::Rotate(float angle)
 {
     this->model->RotateRoll(angle);
@@ -108,7 +123,7 @@ void Entity::FixModelRotationOnLoad(glm::vec3 axis, float offSet)
 
     float pitch = glm::radians(this->model->Pitch);
     float yaw = glm::radians(this->model->Yaw);
-    float roll = glm::radians(this->model->Roll);
+    float roll = glm::radians(this->model->GetRoll());
 
     modelMatrix = glm::rotate(modelMatrix, yaw, -YawAxis);
     modelMatrix = glm::rotate(modelMatrix, pitch, PitchAxis);

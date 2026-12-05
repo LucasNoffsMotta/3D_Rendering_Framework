@@ -13,5 +13,6 @@ enum eRenderMode :uint8_t {
 	WiredOn, //Wire only shader
 	PostProcessing,
 	PostProcessingOnModel,
-	ModelDisplay
+	ModelDisplay,
+	ShadowMap_Debug
 };

@@ -64,14 +64,14 @@ int main()
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-    glEnable(GL_MULTISAMPLE);
+    //glEnable(GL_MULTISAMPLE);
 
     float dt = 0.f;
     float lastFrame = 0.f;
     float camSpeed = 10.f;
 
     SceneManager scene = SceneManager();
-    scene.InitScene();
+    scene.InitScene(window);
     EditorUI::InitUI();
 
     while (!glfwWindowShouldClose(window.window))
@@ -84,14 +84,16 @@ int main()
         dt = currentFrame - lastFrame;
         lastFrame = currentFrame;
 
-        scene.RenderScene(window);
+        scene.RenderScene();
+        EditorUI::StartUIFrame();
 
         if (ContentManager::Cameras["main"]->GetIsPaused())
         {
-            EditorUI::StartUIFrame();
             EditorUI::ShowMainMenu();
-            EditorUI::EndUIFrame();
         }
+
+        EditorUI::ShowAppInfo();
+        EditorUI::EndUIFrame();
 
         //Important:
         //For the framebuffer work properly, it is necessary to set get the screen size in pixels and pass it on the gl calls

@@ -17,33 +17,40 @@
 #include "eRenderMode.h"
 #include "ePostProcessEffect.h"
 #include "../Renderer/Renderer.h"
+#include <unordered_map>
 
 
 
 static class ContentManager
 {
 public:
-	static std::map<eRenderMode, Shader*>  Shaders;
-	static std::map<std::string, glm::vec3> Colors;
-	static std::map<std::string, Camera*> Cameras;
-	static std::map<std::string, Texture*> Textures;
-	static std::map<std::string, std::unique_ptr<DirectionalLight>> DirectionalLights;
-	static std::map<std::string, PointLight*> PointLights;
-	static std::map<std::string, std::unique_ptr<SpotLight>> SpotLights;
-	static std::map<std::string, Model*> Models;	
-	static std::map<eHierarchyLevel, std::vector<Entity*>> Entities;
-
-	static bool newEntityAdded;
-
+	static std::unordered_map<eRenderMode, Shader*>  Shaders;
+	static std::unordered_map<std::string, glm::vec3> Colors;
+	static std::unordered_map<std::string, Camera*> Cameras;
+	static std::unordered_map<std::string, Texture*> Textures;
+	static std::unordered_map<std::string, std::unique_ptr<DirectionalLight>> DirectionalLights;
+	static std::unordered_map<std::string, PointLight*> PointLights;
+	static std::unordered_map<std::string, std::unique_ptr<SpotLight>> SpotLights;
+	static std::unordered_map<std::string, Model*> Models;
+	static std::unordered_map<eHierarchyLevel, std::vector<Entity*>> Entities;
+	static std::unordered_map<int, Entity*> EntitiesByID;
+	static std::unordered_map<std::string, InputManager*> Controllers;
 	static eRenderMode GlobalRenderMode;
 	static ePostProcessEffect GlobalPostProcessMode;
 	static Renderer* GlobalRenderer;
+	static glm::mat4 LightSpaceMatrix;
+	static bool newEntityAdded;
 
-	static std::map<std::string, InputManager*> Controllers;
+
+
+
 	static GLFWwindow* mainWindow;
 	static const int SCR_WIDTH = 1800;
 	static const int SCR_HEIGHT = 1800;
 
+	static const int SHADOWMAP_RESOLUTION = 2048;
+
+	static int GLOBAL_ENTITY_ID_COUNTER;
 	
 
 	static int FRAMEBUFFER_SCREEN_SIZE_X;
@@ -65,7 +72,7 @@ public:
 	static void InitColors();
 	static Entity* CreateEntity(eHierarchyLevel level, Model* model, glm::vec3 pos, glm::vec3 scale, float rotation, bool outline, bool isTranslucid);
 	static void AddCamera(Camera* cam, std::string name);
-	static void AddPointLight(int index);
+	static PointLight* AddPointLight(int index);
 	static void AddSpotLight(int index);
 	static void AddDirectionalLight(int index);
 	static void AddController(std::string name);
@@ -73,6 +80,7 @@ public:
 	static void SetGlobalRenderMode(eRenderMode mode);
 	static void SetPostProcessEffect(ePostProcessEffect effect);
 	static void GetGlobalRenderMode(InputManager* controller);
+	static Entity* GetEntityByID(int id);
 };
 
 

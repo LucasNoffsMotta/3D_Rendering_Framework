@@ -13,9 +13,7 @@ void Renderer::BindFrameBuffer()
 
 void Renderer::UnbindFramebuffer()
 {
-    glClearBufferiv(GL_FRAMEBUFFER, fbo, 0);
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
-
 }
 
 void Renderer::BindEnviromentFramebuffer()
@@ -71,7 +69,7 @@ void Renderer::InitEnviromentMapTexture()
 
 void Renderer::RenderFramebuffer(Shader& shader)
 {
-    frameBufferTexture->BindTexture();
+    shadowMapTexture->BindTexture();
     shader.Activate();
     shader.SetUniformInt("postProcessEffect", ContentManager::GlobalPostProcessMode);
     glBindVertexArray(frameBufferVao);
@@ -100,17 +98,17 @@ Renderer::Renderer()
 void Renderer::ScreenShot(const char* filePath, GLFWwindow* window)
 {
     GLsizei nrChannels = 3;
-    GLsizei stride = nrChannels * ContentManager::FRAMEBUFFER_SCREEN_SIZE_X;
+    GLsizei stride = nrChannels * ContentManager::SHADOWMAP_RESOLUTION;
     stride += (stride % 4) ? (4 - stride % 4) : 0;
 
-    GLsizei bufferSize = stride * ContentManager::FRAMEBUFFER_SCREEN_SIZE_Y;
+    GLsizei bufferSize = stride * ContentManager::SHADOWMAP_RESOLUTION;
     std::vector<char> buffer(bufferSize);
 
     glPixelStorei(GL_PACK_ALIGNMENT, 4);
     glReadBuffer(GL_BACK);
-    glReadPixels(0, 0, ContentManager::FRAMEBUFFER_SCREEN_SIZE_X, ContentManager::FRAMEBUFFER_SCREEN_SIZE_Y, GL_RGB, GL_UNSIGNED_BYTE, buffer.data());
+    glReadPixels(0, 0, ContentManager::SHADOWMAP_RESOLUTION, ContentManager::SHADOWMAP_RESOLUTION, GL_RGB, GL_UNSIGNED_BYTE, buffer.data());
     //stbi_flip_vertically_on_write(true);
-    stbi_write_png(filePath, ContentManager::FRAMEBUFFER_SCREEN_SIZE_X, ContentManager::FRAMEBUFFER_SCREEN_SIZE_Y, nrChannels, buffer.data(), stride);
+    stbi_write_png(filePath, ContentManager::SHADOWMAP_RESOLUTION, ContentManager::SHADOWMAP_RESOLUTION, nrChannels, buffer.data(), stride);
 }
 
 void Renderer::RenderDisplayModel(Shader* shader)
@@ -207,6 +205,47 @@ void Renderer::InitEnviromentRenderbuffer()
         std::cout << "ERROR::FRAMEBUFFER:: Framebuffer is not complete!" << std::endl;
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
+
+void Renderer::InitDepthMapFbo()
+{
+    glGenFramebuffers(1, &depthMapFbo);
+}
+
+void Renderer::BindDepthMapFramebuffer()
+{
+    glBindFramebuffer(GL_FRAMEBUFFER, depthMapFbo);
+}
+
+void Renderer::InitDepthMapTexture()
+{
+    shadowMapTexture = new Texture();
+    shadowMapTexture->GenerateDepthMapTexture(ContentManager::SHADOWMAP_RESOLUTION, ContentManager::SHADOWMAP_RESOLUTION);
+    shadowMapTexture->SetTextureType(eTextureType::ShadowMap);
+}
+
+void Renderer::AttatchDepthMapToFramebuffer()
+{
+    shadowMapTexture->AttatchDepthMapToFramebuffer();
+}
+
+
+void Renderer::RenderAllEntities(Shader* shader)
+{
+    for (auto i = ContentManager::EntitiesByID.begin(); i != ContentManager::EntitiesByID.end(); i++)
+    {
+        glm::mat4 modelMatrix = glm::mat4(1);
+        modelMatrix = glm::translate(modelMatrix, i->second->GetWorldPosition());
+        modelMatrix = i->second->RotateMatrix(modelMatrix);
+        modelMatrix = glm::scale(modelMatrix, i->second->GetScale() * glm::vec3(1));
+        shader->SetUniformMatrix4fv("model", modelMatrix);
+
+        if (i->second->GetHierarchyLevel() != eHierarchyLevel::SKY_BOX)
+        {
+            i->second->Draw(shader);
+        }
+    }
+}
+
 
 void Renderer::InitUniformBufferObjects()
 {

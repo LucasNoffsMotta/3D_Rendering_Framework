@@ -1,6 +1,6 @@
 #include "SceneNode.h"
 
-void SceneNode::SetShaderMap(std::map<eRenderMode, Shader*> shaderMap)
+void SceneNode::SetShaderMap(std::unordered_map<eRenderMode, Shader*>& shaderMap)
 {
 	this->shaderMap = shaderMap;
 }
@@ -165,9 +165,13 @@ void SceneNode::SetModelMatrixAndCallDraw(Entity* entity, Shader* shader, glm::v
 	modelMatrix = glm::scale(modelMatrix, entity->GetScale() * scale);
 	shader->SetUniformMatrix4fv("model", modelMatrix);
 	shader->SetUniform3fv("viewPos", ContentManager::Cameras["main"]->CameraPos);
+
+	//Set light view matrix for shadow render:
+	shader->SetUniformMatrix4fv("lightSpaceMatrix", ContentManager::LightSpaceMatrix);
+
 	entity->Draw(shader);
 
-	if (entity->displayNormals)
+	if (entity->GetDisplayNormals())
 	{
 		Shader* normalGeometryShader = ContentManager::Shaders[RenderNormals_GeometryShader];
 		normalGeometryShader->Activate();
@@ -260,7 +264,7 @@ void SceneNode::RenderStencilTestOn(Shader* shader)
 void SceneNode::RenderSkyBox(Shader* shader)
 {
 	glDepthFunc(GL_LEQUAL);
-	glDisable(GL_CULL_FACE);
+	//glDisable(GL_CULL_FACE);
 
 	for (int i = 0; i < Entities.size(); i++)
 	{
@@ -269,7 +273,7 @@ void SceneNode::RenderSkyBox(Shader* shader)
 	}
 
 	glDepthFunc(GL_LESS);
-	glEnable(GL_CULL_FACE);
+	//glEnable(GL_CULL_FACE);
 }
 
 void SceneNode::RenderOutlineMask(Shader* shader)
@@ -282,7 +286,7 @@ void SceneNode::RenderOutlineMask(Shader* shader)
 	for (int i = 0; i < Entities.size(); i++)
 	{
 		Entity* entity = Entities[i];
-		if (!entity->outline || entity->GetModel()->useInstanced) continue;
+		if (!entity->GetOutiline() || entity->GetModel()->useInstanced) continue;
 		SetModelMatrixAndCallDraw(entity, shader, glm::vec3(1.01));
 	}
 
@@ -364,7 +368,6 @@ void SceneNode::UpdateNode(bool updateCamera, bool enviromentMap, glm::mat4 view
 	{
 		Entity* newEntity = ContentManager::Entities[this->level].back();
 		AttatchEntity(newEntity);
-		ContentManager::newEntityAdded = false;
 	}
 
 	SetViewMatrix(updateCamera, enviromentMap, view);

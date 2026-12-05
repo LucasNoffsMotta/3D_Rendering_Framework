@@ -116,6 +116,20 @@ void EditorUI::ShowMainMenu()
         ImGui::EndMenu();
     }
 
+    ImGui::Separator();
+
+    /*
+    //  ENTITY OPTIONS
+    */
+
+    if (ImGui::BeginMenu("Entity Options"))
+    {
+        CreateEntitiesSelectionOptions();
+        ImGui::EndMenu();
+    }
+
+
+
     //if (ImGui::BeginMenu("Colors"))
     //{
     //    IMGUI_DEMO_MARKER("Examples/Menu/Colors");
@@ -244,11 +258,10 @@ void EditorUI::CreateLightDirectionOptions(std::string id)
 {
     glm::vec3 newDir = ContentManager::DirectionalLights["0"]->GetDirection();
 
-    ImGui::InputFloat("X: ", &newDir.x);
-    ImGui::InputFloat("Y: ", &newDir.y);
-    ImGui::InputFloat("Z: ", &newDir.z);
+    ImGui::SliderFloat("X: ", &newDir.x, -1, 0);
+    ImGui::SliderFloat("Y: ", &newDir.y, -1 , 0);
+    ImGui::SliderFloat("Z: ", &newDir.z, -1 , 0);
 
-    newDir = glm::normalize(newDir);
     ContentManager::DirectionalLights["0"]->SetDirection(newDir) ;
 }
 
@@ -262,5 +275,49 @@ void EditorUI::CreateLightQuadraticAttenuationOption(std::string id)
 {
     std::string LinearID = ("Quadratic R##" + id);
     ImGui::InputFloat(LinearID.c_str(), &ContentManager::PointLights[id]->GetQuadratic(), 0.032f);
+}
+
+void EditorUI::CreateEntitiesSelectionOptions()
+{
+    for (int i = 0; i < ContentManager::GLOBAL_ENTITY_ID_COUNTER; i++)
+    {
+        std::string label = ("Entity " + std::to_string(i) + "Set Is Active " + std::to_string(i));
+        ImGui::Checkbox(label.c_str(), &ContentManager::GetEntityByID(i)->GetModelIsActive());
+        CreateMeshReflectiveSliderOptions(ContentManager::GetEntityByID(i));
+        CreateRotateEntityOptions(ContentManager::GetEntityByID(i));
+    }
+}
+
+
+
+void EditorUI::CreateMeshReflectiveSliderOptions(Entity* entity)
+{
+    for (int i = 0; i < entity->GetModel()->GetMeshes().size(); i++)
+    {
+        std::string mesh = ("Mesh ##" + std::to_string(entity->GetID()) + std::to_string(i) + " - Set Shininess");
+        ImGui::SliderFloat(mesh.c_str(), &entity->GetModel()->GetMeshes().at(i).material.GetShininess(), 0, 1000);
+    }
+}
+
+void EditorUI::CreateRotateEntityOptions(Entity* entity)
+{
+    ImGui::Text(std::string("Rotate Roll angle").c_str());
+    ImGui::SliderFloat(std::to_string(entity->GetID()).c_str(), &entity->GetModel()->GetRoll(), 0.f, 360.f);
+}
+
+void EditorUI::ShowAppInfo()
+{
+    Camera* cam = ContentManager::Cameras["main"];
+    glm::vec3 camPos = cam->CameraPos;
+    ImGui::BeginGroup();
+    ImGui::Text(std::string("FPS: " + std::to_string(TimeHelper::FPS)).c_str());
+    ImGui::Text(std::string("Camera X: " + std::to_string(cam->CameraPos.x)).c_str());
+    ImGui::Text(std::string("Camera Y: " + std::to_string(cam->CameraPos.y)).c_str());
+    ImGui::Text(std::string("Camera Z: " + std::to_string(cam->CameraPos.z)).c_str());
+    ImGui::Separator();
+    ImGui::Text(std::string("Camera Direction X: " + std::to_string(cam->CameraFront.x)).c_str());
+    ImGui::Text(std::string("Camera Direction Y: " + std::to_string(cam->CameraFront.y)).c_str());
+    ImGui::Text(std::string("Camera DirectionZ: " + std::to_string(cam->CameraFront.z)).c_str());
+    ImGui::EndGroup();
 }
 

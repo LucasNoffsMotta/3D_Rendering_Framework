@@ -8,16 +8,12 @@ Model::Model()
 
 void Model::Draw(Shader& shader)
 {
+    if (!isActive) return;
+
 	for (unsigned int i = 0; i < meshes.size(); i++)
 		meshes[i].Draw(shader, useInstanced, instancesAmmount);
 }
 
-
-void Model::DrawInstanced(Shader& shader, int amount)
-{
-    for (unsigned int i = 0; i < meshes.size(); i++)
-        meshes[i].DrawInstanced(shader, amount);
-}
 
 void Model::SetUseInstanced(int amount, float offSet)
 {
@@ -113,7 +109,7 @@ Mesh Model::processMesh(aiMesh* mesh, const aiScene* scene)
 
         if (AI_SUCCESS != aiGetMaterialFloat(material, AI_MATKEY_SHININESS, &shininess))
         {
-            shininess = 20.f;
+            shininess = 200.f;
         }
 
         if (AI_SUCCESS == material->Get(AI_MATKEY_COLOR_DIFFUSE, color))
@@ -167,7 +163,7 @@ void Model::Load2DQuadTextureMesh(std::string filePath, float uvFactor)
     meshes.push_back(mesh);
 }
 
-void Model::Load2DQuadTextureMesh(Texture& texture, float uvFactor)
+void Model::Load2DQuadTextureMesh(Texture& texture, float shinines, float uvFactor)
 {
     std::vector<Texture> textures;
     std::vector<Vertex> vertices = LoadCustomPrimitiveMesh(ePrimitive::Quad, uvFactor);
@@ -175,7 +171,7 @@ void Model::Load2DQuadTextureMesh(Texture& texture, float uvFactor)
     textures.push_back(texture);
 
     glm::vec4 color = glm::vec4(0);
-    float shininess = 10.f;
+    float shininess = shinines;
     float ior = 0;
 
     std::vector<unsigned int> indices = {
@@ -229,35 +225,160 @@ void Model::Load3DCubeMap(Texture& texture)
     meshes.push_back(mesh);
 }
 
+
+std::vector<Vertex> Model::LoadCustomPrimitiveMesh(ePrimitive primitive, float uvFactor)
+{
+    std::vector<Vertex> vertices;
+
+    if (primitive == ePrimitive::Quad)
+    {
+        Vertex vert1;
+        Vertex vert2;
+        Vertex vert3;
+        Vertex vert4;
+
+        glm::vec3 normal = glm::vec3(0, 0, -1);
+
+        vert1.Position = glm::vec3(0.5f, 0.5f, 0.0f);
+        vert1.TexCoords = glm::vec2(uvFactor, uvFactor);
+        vert1.Normal = normal;
+
+        vert2.Position = glm::vec3(0.5f, -0.5f, 0.0f);
+        vert2.TexCoords = glm::vec2(uvFactor, 0.0f);
+        vert2.Normal = normal;
+
+        vert3.Position = glm::vec3(-0.5f, -0.5f, 0.0f);
+        vert3.TexCoords = glm::vec2(0.0f, 0.0f);
+        vert3.Normal = normal;
+
+        vert4.Position = glm::vec3(-0.5f, 0.5f, 0.0f);
+        vert4.TexCoords = glm::vec2(0.0f, uvFactor);
+        vert4.Normal = normal;
+
+
+        vertices.push_back(vert1);
+        vertices.push_back(vert2);
+        vertices.push_back(vert3);
+        vertices.push_back(vert4);
+    }
+
+    else if (primitive == ePrimitive::Cube)
+    {
+        Vertex v;
+
+        // ---------- Frente (+Z) ----------
+        v.Normal = glm::vec3(0.0f, 0.0f, 1.0f);
+
+        v.Position = glm::vec3(-1.0f, -1.0f, 1.0f);  v.TexCoords = glm::vec2(0.0f, 0.0f);     vertices.push_back(v); // 0
+        v.Position = glm::vec3(1.0f, -1.0f, 1.0f);  v.TexCoords = glm::vec2(uvFactor, 0.0f);     vertices.push_back(v); // 1
+        v.Position = glm::vec3(1.0f, 1.0f, 1.0f);  v.TexCoords = glm::vec2(uvFactor, uvFactor); vertices.push_back(v); // 2
+        v.Position = glm::vec3(-1.0f, 1.0f, 1.0f);  v.TexCoords = glm::vec2(0.0f, uvFactor); vertices.push_back(v); // 3
+
+        // ---------- Trás (-Z) ----------
+        v.Normal = glm::vec3(0.0f, 0.0f, -1.0f);
+
+        v.Position = glm::vec3(1.0f, -1.0f, -1.0f); v.TexCoords = glm::vec2(0.0f, 0.0f);     vertices.push_back(v); // 4
+        v.Position = glm::vec3(-1.0f, -1.0f, -1.0f); v.TexCoords = glm::vec2(uvFactor, 0.0f);     vertices.push_back(v); // 5
+        v.Position = glm::vec3(-1.0f, 1.0f, -1.0f); v.TexCoords = glm::vec2(uvFactor, uvFactor); vertices.push_back(v); // 6
+        v.Position = glm::vec3(1.0f, 1.0f, -1.0f); v.TexCoords = glm::vec2(0.0f, uvFactor); vertices.push_back(v); // 7
+
+        // ---------- Direita (+X) ----------
+        v.Normal = glm::vec3(1.0f, 0.0f, 0.0f);
+
+        v.Position = glm::vec3(1.0f, -1.0f, 1.0f);  v.TexCoords = glm::vec2(0.0f, 0.0f);     vertices.push_back(v); // 8
+        v.Position = glm::vec3(1.0f, -1.0f, -1.0f);  v.TexCoords = glm::vec2(uvFactor, 0.0f);     vertices.push_back(v); // 9
+        v.Position = glm::vec3(1.0f, 1.0f, -1.0f);  v.TexCoords = glm::vec2(uvFactor, uvFactor); vertices.push_back(v); // 10
+        v.Position = glm::vec3(1.0f, 1.0f, 1.0f);  v.TexCoords = glm::vec2(0.0f, uvFactor); vertices.push_back(v); // 11
+
+        // ---------- Esquerda (-X) ----------
+        v.Normal = glm::vec3(-1.0f, 0.0f, 0.0f);
+
+        v.Position = glm::vec3(-1.0f, -1.0f, -1.0f); v.TexCoords = glm::vec2(0.0f, 0.0f);     vertices.push_back(v); // 12
+        v.Position = glm::vec3(-1.0f, -1.0f, 1.0f); v.TexCoords = glm::vec2(uvFactor, 0.0f);     vertices.push_back(v); // 13
+        v.Position = glm::vec3(-1.0f, 1.0f, 1.0f); v.TexCoords = glm::vec2(uvFactor, uvFactor); vertices.push_back(v); // 14
+        v.Position = glm::vec3(-1.0f, 1.0f, -1.0f); v.TexCoords = glm::vec2(0.0f, uvFactor); vertices.push_back(v); // 15
+
+        // ---------- Topo (+Y) ----------
+        v.Normal = glm::vec3(0.0f, 1.0f, 0.0f);
+
+        v.Position = glm::vec3(-1.0f, 1.0f, 1.0f);  v.TexCoords = glm::vec2(0.0f, 0.0f);     vertices.push_back(v); // 16
+        v.Position = glm::vec3(1.0f, 1.0f, 1.0f);  v.TexCoords = glm::vec2(uvFactor, 0.0f);     vertices.push_back(v); // 17
+        v.Position = glm::vec3(1.0f, 1.0f, -1.0f);  v.TexCoords = glm::vec2(uvFactor, uvFactor); vertices.push_back(v); // 18
+        v.Position = glm::vec3(-1.0f, 1.0f, -1.0f);  v.TexCoords = glm::vec2(0.0f, uvFactor); vertices.push_back(v); // 19
+
+        // ---------- Base (-Y) ----------
+        v.Normal = glm::vec3(0.0f, -1.0f, 0.0f);
+
+        v.Position = glm::vec3(-1.0f, -1.0f, -1.0f); v.TexCoords = glm::vec2(0.0f, 0.0f);     vertices.push_back(v); // 20
+        v.Position = glm::vec3(1.0f, -1.0f, -1.0f); v.TexCoords = glm::vec2(uvFactor, 0.0f);     vertices.push_back(v); // 21
+        v.Position = glm::vec3(1.0f, -1.0f, 1.0f); v.TexCoords = glm::vec2(uvFactor, uvFactor); vertices.push_back(v); // 22
+        v.Position = glm::vec3(-1.0f, -1.0f, 1.0f); v.TexCoords = glm::vec2(0.0f, uvFactor); vertices.push_back(v); // 23
+    }
+
+
+    //SHIT CODE!
+    // Done in a rush.. if it works:
+    //To improve: Might create a method that receive an array of float and an vertex offset (similar to set attrib array) to create the Vertices vector 
+    else if (primitive == ePrimitive::CubeMap)
+    {
+        //float cube[] = {
+        //    // Positions
+        //    -1.0f,  1.0f, -1.0f, // 0: Top-left-back
+        //    -1.0f, -1.0f, -1.0f, // 1: Bottom-left-back
+        //     1.0f, -1.0f, -1.0f, // 2: Bottom-right-back
+        //     1.0f,  1.0f, -1.0f, // 3: Top-right-back
+        //    -1.0f,  1.0f,  1.0f, // 4: Top-left-front
+        //    -1.0f, -1.0f,  1.0f, // 5: Bottom-left-front
+        //     1.0f, -1.0f,  1.0f, // 6: Bottom-right-front
+        //     1.0f,  1.0f,  1.0f  // 7: Top-right-front
+        //};
+
+        Vertex vert1 = Vertex();
+        Vertex vert2 = Vertex();
+        Vertex vert3 = Vertex();
+        Vertex vert4 = Vertex();
+        Vertex vert5 = Vertex();
+        Vertex vert6 = Vertex();
+        Vertex vert7 = Vertex();
+        Vertex vert8 = Vertex();
+
+        vert1.Position = glm::vec3(-1.0, 1.f, -1.f);
+        vert2.Position = glm::vec3(-1.0f, -1.0f, -1.0f);
+        vert3.Position = glm::vec3(1.0f, -1.0f, -1.0f);
+        vert4.Position = glm::vec3(1.0f, 1.0f, -1.0f);
+        vert5.Position = glm::vec3(-1.0f, 1.0f, 1.0f);
+        vert6.Position = glm::vec3(-1.0f, -1.0f, 1.0f);
+        vert7.Position = glm::vec3(1.0f, -1.0f, 1.0f);
+        vert8.Position = glm::vec3(1.0f, 1.0f, 1.0f);
+
+        vertices.push_back(vert1);
+        vertices.push_back(vert2);
+        vertices.push_back(vert3);
+        vertices.push_back(vert4);
+        vertices.push_back(vert5);
+        vertices.push_back(vert6);
+        vertices.push_back(vert7);
+        vertices.push_back(vert8);
+    }
+
+    return vertices;
+}
+
+
 void Model::Load3DCube(Texture& texture)
 {
     std::vector<Vertex> vertices = LoadCustomPrimitiveMesh(ePrimitive::Cube, 1);
+    std::vector<unsigned int> indices;
 
-    std::vector<unsigned int> indices = {
-        // Back face (-Z)
-        0, 1, 2,
-        2, 3, 0,
-
-        // Left face (-X)
-        1, 5, 4,
-        4, 0, 1,
-
-        // Right face (+X)
-        2, 6, 7,
-        7, 3, 2,
-
-        // Front face (+Z)
-        5, 6, 7,
-        7, 4, 5,
-
-        // Top face (+Y)
-        0, 3, 7,
-        7, 4, 0,
-
-        // Bottom face (-Y)
-        1, 5, 6,
-        6, 2, 1
+    indices = {
+             0,  1,  2,    2,  3,  0,   // Frente
+             4,  5,  6,    6,  7,  4,   // Trás
+             8,  9, 10,   10, 11,  8,   // Direita
+            12, 13, 14,   14, 15, 12,   // Esquerda
+            16, 17, 18,   18, 19, 16,   // Topo
+            20, 21, 22,   22, 23, 20    // Base
     };
+
 
     std::vector<Texture> textures;
     textures.push_back(texture);
@@ -285,6 +406,7 @@ void Model::PushNewTexture(Texture& newTexture)
     for (auto& mesh : meshes)
     {
         mesh.material.textures.push_back(newTexture);
+        mesh.material.SetMaterialProperties();
     }
 }
 
@@ -377,179 +499,6 @@ void Model::InitInstancesTranslations(float offSet)
   */
 }
 
-std::vector<Vertex> Model::LoadCustomPrimitiveMesh(ePrimitive primitive, float uvFactor)
-{
-    std::vector<Vertex> vertices;
-
-    if (primitive == ePrimitive::Quad)
-    {
-        Vertex vert1;
-        Vertex vert2;
-        Vertex vert3;
-        Vertex vert4;
-
-        glm::vec3 normal = glm::vec3(0, 0, -1);
-
-        vert1.Position = glm::vec3(0.5f, 0.5f, 0.0f);
-        vert1.TexCoords = glm::vec2(uvFactor, uvFactor);
-        vert1.Normal = normal;
-
-        vert2.Position = glm::vec3(0.5f, -0.5f, 0.0f);
-        vert2.TexCoords = glm::vec2(uvFactor, 0.0f);
-        vert2.Normal = normal;
-
-        vert3.Position = glm::vec3(-0.5f, -0.5f, 0.0f);
-        vert3.TexCoords = glm::vec2(0.0f, 0.0f);
-        vert3.Normal = normal;
-
-        vert4.Position = glm::vec3(-0.5f, 0.5f, 0.0f);
-        vert4.TexCoords = glm::vec2(0.0f, uvFactor);
-        vert4.Normal = normal;
-
-
-        vertices.push_back(vert1);
-        vertices.push_back(vert2);
-        vertices.push_back(vert3);
-        vertices.push_back(vert4);
-    }
-
-    else if (primitive == ePrimitive::Cube)
-    {
-        Vertex vert1;
-        Vertex vert2;
-        Vertex vert3;
-        Vertex vert4;
-
-        glm::vec3 normal;
-
-        // ---------- Front (+Z) ----------
-        normal = glm::vec3(0, 0, 1);
-
-        vert1.Position = glm::vec3(-1.0f, -1.0f, 1.0f);  vert1.TexCoords = glm::vec2(0.0f, 0.0f);            vert1.Normal = normal;
-        vert2.Position = glm::vec3(1.0f, -1.0f, 1.0f);  vert2.TexCoords = glm::vec2(uvFactor, 0.0f);        vert2.Normal = normal;
-        vert3.Position = glm::vec3(1.0f, 1.0f, 1.0f);  vert3.TexCoords = glm::vec2(uvFactor, uvFactor);    vert3.Normal = normal;
-        vert4.Position = glm::vec3(-1.0f, 1.0f, 1.0f);  vert4.TexCoords = glm::vec2(0.0f, uvFactor);        vert4.Normal = normal;
-
-        vertices.push_back(vert1);
-        vertices.push_back(vert2);
-        vertices.push_back(vert3);
-        vertices.push_back(vert4);
-
-        // ---------- Back (-Z) ----------
-        normal = glm::vec3(0, 0, -1);
-
-        vert1.Position = glm::vec3(1.0f, -1.0f, -1.0f); vert1.TexCoords = glm::vec2(0.0f, 0.0f);            vert1.Normal = normal;
-        vert2.Position = glm::vec3(-1.0f, -1.0f, -1.0f); vert2.TexCoords = glm::vec2(uvFactor, 0.0f);        vert2.Normal = normal;
-        vert3.Position = glm::vec3(-1.0f, 1.0f, -1.0f); vert3.TexCoords = glm::vec2(uvFactor, uvFactor);    vert3.Normal = normal;
-        vert4.Position = glm::vec3(1.0f, 1.0f, -1.0f); vert4.TexCoords = glm::vec2(0.0f, uvFactor);        vert4.Normal = normal;
-
-        vertices.push_back(vert1);
-        vertices.push_back(vert2);
-        vertices.push_back(vert3);
-        vertices.push_back(vert4);
-
-        // ---------- Left (-X) ----------
-        normal = glm::vec3(-1, 0, 0);
-
-        vert1.Position = glm::vec3(-1.0f, -1.0f, -1.0f); vert1.TexCoords = glm::vec2(0.0f, 0.0f);            vert1.Normal = normal;
-        vert2.Position = glm::vec3(-1.0f, -1.0f, 1.0f); vert2.TexCoords = glm::vec2(uvFactor, 0.0f);        vert2.Normal = normal;
-        vert3.Position = glm::vec3(-1.0f, 1.0f, 1.0f); vert3.TexCoords = glm::vec2(uvFactor, uvFactor);    vert3.Normal = normal;
-        vert4.Position = glm::vec3(-1.0f, 1.0f, -1.0f); vert4.TexCoords = glm::vec2(0.0f, uvFactor);        vert4.Normal = normal;
-
-        vertices.push_back(vert1);
-        vertices.push_back(vert2);
-        vertices.push_back(vert3);
-        vertices.push_back(vert4);
-
-        // ---------- Right (+X) ----------
-        normal = glm::vec3(1, 0, 0);
-
-        vert1.Position = glm::vec3(1.0f, -1.0f, 1.0f);  vert1.TexCoords = glm::vec2(0.0f, 0.0f);            vert1.Normal = normal;
-        vert2.Position = glm::vec3(1.0f, -1.0f, -1.0f);  vert2.TexCoords = glm::vec2(uvFactor, 0.0f);        vert2.Normal = normal;
-        vert3.Position = glm::vec3(1.0f, 1.0f, -1.0f);  vert3.TexCoords = glm::vec2(uvFactor, uvFactor);    vert3.Normal = normal;
-        vert4.Position = glm::vec3(1.0f, 1.0f, 1.0f);  vert4.TexCoords = glm::vec2(0.0f, uvFactor);        vert4.Normal = normal;
-
-        vertices.push_back(vert1);
-        vertices.push_back(vert2);
-        vertices.push_back(vert3);
-        vertices.push_back(vert4);
-
-        // ---------- Top (+Y) ----------
-        normal = glm::vec3(0, 1, 0);
-
-        vert1.Position = glm::vec3(-1.0f, 1.0f, 1.0f);  vert1.TexCoords = glm::vec2(0.0f, 0.0f);            vert1.Normal = normal;
-        vert2.Position = glm::vec3(1.0f, 1.0f, 1.0f);  vert2.TexCoords = glm::vec2(uvFactor, 0.0f);        vert2.Normal = normal;
-        vert3.Position = glm::vec3(1.0f, 1.0f, -1.0f);  vert3.TexCoords = glm::vec2(uvFactor, uvFactor);    vert3.Normal = normal;
-        vert4.Position = glm::vec3(-1.0f, 1.0f, -1.0f);  vert4.TexCoords = glm::vec2(0.0f, uvFactor);        vert4.Normal = normal;
-
-        vertices.push_back(vert1);
-        vertices.push_back(vert2);
-        vertices.push_back(vert3);
-        vertices.push_back(vert4);
-
-        // ---------- Bottom (-Y) ----------
-        normal = glm::vec3(0, -1, 0);
-
-        vert1.Position = glm::vec3(-1.0f, -1.0f, -1.0f); vert1.TexCoords = glm::vec2(0.0f, 0.0f);            vert1.Normal = normal;
-        vert2.Position = glm::vec3(1.0f, -1.0f, -1.0f); vert2.TexCoords = glm::vec2(uvFactor, 0.0f);        vert2.Normal = normal;
-        vert3.Position = glm::vec3(1.0f, -1.0f, 1.0f); vert3.TexCoords = glm::vec2(uvFactor, uvFactor);    vert3.Normal = normal;
-        vert4.Position = glm::vec3(-1.0f, -1.0f, 1.0f); vert4.TexCoords = glm::vec2(0.0f, uvFactor);        vert4.Normal = normal;
-
-        vertices.push_back(vert1);
-        vertices.push_back(vert2);
-        vertices.push_back(vert3);
-        vertices.push_back(vert4);
-    }
-
-
-    //SHIT CODE!
-    // Done in a rush.. if it works:
-    //To improve: Might create a method that receive an array of float and an vertex offset (similar to set attrib array) to create the Vertices vector 
-    else if (primitive == ePrimitive::CubeMap)
-    {
-        //float cube[] = {
-        //    // Positions
-        //    -1.0f,  1.0f, -1.0f, // 0: Top-left-back
-        //    -1.0f, -1.0f, -1.0f, // 1: Bottom-left-back
-        //     1.0f, -1.0f, -1.0f, // 2: Bottom-right-back
-        //     1.0f,  1.0f, -1.0f, // 3: Top-right-back
-        //    -1.0f,  1.0f,  1.0f, // 4: Top-left-front
-        //    -1.0f, -1.0f,  1.0f, // 5: Bottom-left-front
-        //     1.0f, -1.0f,  1.0f, // 6: Bottom-right-front
-        //     1.0f,  1.0f,  1.0f  // 7: Top-right-front
-        //};
-
-        Vertex vert1 = Vertex();
-        Vertex vert2 = Vertex();
-        Vertex vert3 = Vertex();
-        Vertex vert4 = Vertex();
-        Vertex vert5 = Vertex();
-        Vertex vert6 = Vertex();
-        Vertex vert7 = Vertex();
-        Vertex vert8 = Vertex();
-
-        vert1.Position = glm::vec3(-1.0, 1.f, -1.f);
-        vert2.Position = glm::vec3(-1.0f, -1.0f, -1.0f);
-        vert3.Position = glm::vec3(1.0f, -1.0f, -1.0f);
-        vert4.Position = glm::vec3(1.0f, 1.0f, -1.0f);
-        vert5.Position = glm::vec3(-1.0f, 1.0f, 1.0f);
-        vert6.Position = glm::vec3(-1.0f, -1.0f, 1.0f);
-        vert7.Position = glm::vec3(1.0f, -1.0f, 1.0f);
-        vert8.Position = glm::vec3(1.0f, 1.0f, 1.0f);
-
-        vertices.push_back(vert1);
-        vertices.push_back(vert2);
-        vertices.push_back(vert3);
-        vertices.push_back(vert4);
-        vertices.push_back(vert5);
-        vertices.push_back(vert6);
-        vertices.push_back(vert7);
-        vertices.push_back(vert8);
-    }
-
-     return vertices;
-}
-
 
 void Model::CreateInstancedModelMatrices(int amount)
 {
@@ -565,6 +514,11 @@ void Model::CreateInstancedModelMatrices(int amount)
         //model = glm::scale(model, glm::vec3(scale));
         instancesTranslationPtr++;
     }
+}
+
+std::vector<Mesh>& Model::GetMeshes()
+{
+    return this->meshes;
 }
 
 void Model::RotatePitch(float offSet)

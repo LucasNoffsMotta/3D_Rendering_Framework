@@ -52,6 +52,11 @@ void SceneManager::LoadShaderSingletons()
         "src/Shader/3DVertex_DisplayRotatingModel.glsl",
         "src/Shader/3DFragment_Texture.glsl",
         eRenderMode::ModelDisplay);
+
+    RootShaderMap[eRenderMode::ShadowMap_Debug] = ContentManager::LoadShader(
+        "src/Shader/ShadowMapVertex.glsl",
+        "src/Shader/ShadowMapFragment.glsl",
+        eRenderMode::ShadowMap_Debug);
 }
 
 void SceneManager::LoadModelsAndSetPositions()
@@ -64,24 +69,34 @@ void SceneManager::LoadModelsAndSetPositions()
     Model* carModel = ContentManager::LoadModel("/Car/evo_blendswap.obj", "car");
     Model* cube = ContentManager::LoadModel("/Cube/PinkCube.obj", "cube");
     Model* otherCube = ContentManager::LoadModel("/Cube/PinkCube.obj", "cube");
- //   Model* terrainModel = ContentManager::LoadModel("/Floor/Floor.obj", "terrain");
     Model* pumpkin = ContentManager::LoadModel("/Pumpkin/HalloweenPumpkin.obj", "pumpkin");
     Model* spiderMan = ContentManager::LoadModel("/spiderman/Spiderman.obj", "spider");
     Model* tree = ContentManager::LoadModel("/LowPolyTree/LowPolyTree.obj", "tree");
 
-    Texture grassFloor = Texture("res/textures/grass_floor.jpg", true);
+    /*
+    *  TEXTURED FLOOR:
+    */
+
+    Texture grassFloor = Texture("res/textures/woodenFloor.jpg", true);
+    grassFloor.SetTextureType(eTextureType::Diffuse);
     Model* floor = new Model();
-    floor->Load2DQuadTextureMesh(grassFloor, 500);
+    floor->Load2DQuadTextureMesh(grassFloor, 200, 500);
+    Texture specularFloor = grassFloor;
+    specularFloor.SetTextureType(eTextureType::Specular);
+    floor->PushNewTexture(specularFloor);
+    floor->PushNewTexture(*ContentManager::GlobalRenderer->GetShadowMapTexture());
+    carModel->PushNewTexture(*ContentManager::GlobalRenderer->GetShadowMapTexture());
 
-
-
-  //  terrainModel->PushNewTexture(grassFloor);
+    /*
+    *  END OF TEXTURED FLOOR!
+    */
 
     Model* transparentWindow = new Model();
     Model* frameBufferTestModel = new Model();
     Model* skyBoxCube = new Model();
+
     Model* testCube = new Model();
-    Texture t = Texture("res/textures/woodenFloor.jpg");
+    Texture t = Texture("res/textures/grass_floor.jpg"); 
     testCube->Load3DCube(t);
 
     Texture sky = Texture();
@@ -93,11 +108,21 @@ void SceneManager::LoadModelsAndSetPositions()
     momoFace.SetTextureType(eTextureType::Diffuse_CubeMap);
     skyBoxCube->Load3DCubeMap(sky);
 
+    /*
+    *   REFLECTIVE OBJ:
+    */
+
     //Pushing the skybox texture to create reflection effect (used as a texture on those models, shader use this texture to sample values from)
     //Test: Enviroment map texture 
     //Obs: To render a framebuffer texture to a model, just Push new texture calling GetFramebufferTexture and make sure that the fbo is receiving data on the render pass
     //cube->PushNewTexture(*ContentManager::GlobalRenderer->GetEnviromentMapTexture());
-    //cube->PushNewTexture(sky);
+
+    //DynamicReflectiveObject = ContentManager::CreateEntity(NO_STENCIL_TEST, cube, glm::vec3(-10, 2, 1), glm::vec3(1), 0, false, false);
+
+    /*
+    *   END OF REFLECTIVE OBJ
+    */
+
     
     pumpkin->PushNewTexture(momoFace);
     spiderMan->PushNewTexture(momoFace);
@@ -111,25 +136,26 @@ void SceneManager::LoadModelsAndSetPositions()
 
     grassModel->SetUseInstanced(100000, 0.5);
     tree->SetUseInstanced(1000, 4);
+    tree->PushNewTexture(*ContentManager::GlobalRenderer->GetShadowMapTexture());
 
     /*
     *  ENTITIES
     */
-   // DynamicReflectiveObject = ContentManager::CreateEntity(NO_STENCIL_TEST, cube, glm::vec3(14, 2, 1), glm::vec3(1), 0, false, false);
 
-    ContentManager::CreateEntity(NO_STENCIL_TEST, cube, sceneOrigin, glm::vec3(10), 0, false, false);
+
+    DynamicReflectiveObject = ContentManager::CreateEntity(NO_STENCIL_TEST, testCube, glm::vec3(7, 2.0, 1), glm::vec3(1), 0, false, false);
     ContentManager::CreateEntity(NO_STENCIL_TEST, floor, sceneOrigin, glm::vec3(1000), 90, false, false);
-    ContentManager::CreateEntity(NO_STENCIL_TEST, carModel, glm::vec3(7, 2.0, 1), glm::vec3(1), 270, false, false);
-    ContentManager::CreateEntity(NO_STENCIL_TEST, tree, glm::vec3(14, 1.0, 1), glm::vec3(1), 270, false, false);
+    ContentManager::CreateEntity(NO_STENCIL_TEST, carModel, glm::vec3(7, 2.0, 1), glm::vec3(1), 0, false, false);
+    //ContentManager::CreateEntity(NO_STENCIL_TEST, tree, glm::vec3(14, 1.0, 1), glm::vec3(1), 270, false, false);
 
-    ContentManager::CreateEntity(TRANSLUCID, transparentWindow, glm::vec3(10, 2, 1), glm::vec3(1), 0, false, true);
-    ContentManager::CreateEntity(TRANSLUCID, transparentWindow, glm::vec3(13, 2, 1), glm::vec3(1), 0, false, true);
-    ContentManager::CreateEntity(TRANSLUCID, transparentWindow, glm::vec3(15, 2, 1), glm::vec3(1), 0, false, true);
+   // ContentManager::CreateEntity(TRANSLUCID, transparentWindow, glm::vec3(10, 2, 1), glm::vec3(1), 0, false, true);
+  //  ContentManager::CreateEntity(TRANSLUCID, transparentWindow, glm::vec3(13, 2, 1), glm::vec3(1), 0, false, true);
+   // ContentManager::CreateEntity(TRANSLUCID, transparentWindow, glm::vec3(15, 2, 1), glm::vec3(1), 0, false, true);
 
-    ContentManager::CreateEntity(NO_STENCIL_TEST, spiderMan, glm::vec3(12, 2, 1), glm::vec3(1), 90, false, true);
-    ContentManager::CreateEntity(NO_STENCIL_TEST, grassModel, glm::vec3(1, 0.5, 1), glm::vec3(1), 90, false, true);
-    ContentManager::CreateEntity(NO_STENCIL_TEST, pumpkin, glm::vec3(0, 6.5, 0), glm::vec3(1), 0, false, false);
-    ContentManager::CreateEntity(NO_STENCIL_TEST, otherCube, glm::vec3(0, 2.5, 0), glm::vec3(1), 0, false, false);
+ //   ContentManager::CreateEntity(NO_STENCIL_TEST, spiderMan, glm::vec3(12, 2, 1), glm::vec3(1), 90, false, true);
+ //   ContentManager::CreateEntity(NO_STENCIL_TEST, grassModel, glm::vec3(1, 0.5, 1), glm::vec3(1), 90, false, true);
+ //   ContentManager::CreateEntity(NO_STENCIL_TEST, pumpkin, glm::vec3(0, 6.5, 0), glm::vec3(1), 0, false, false);
+ //   ContentManager::CreateEntity(NO_STENCIL_TEST, otherCube, glm::vec3(0, 2.5, 0), glm::vec3(1), 0, false, false);
     ContentManager::CreateEntity(SKY_BOX, skyBoxCube, sceneOrigin, glm::vec3(1), 0, false, false);
 
 
@@ -143,6 +169,7 @@ void SceneManager::LoadModelsAndSetPositions()
             ContentManager::CreateEntity(NO_STENCIL_TEST, pointLightModel, GlobalLights[i]->GetWorldPosition(), glm::vec3(0.4), 90, false, false);
         }
     }
+
 }
 
 void SceneManager::LoadGlobalLigths()
@@ -153,11 +180,11 @@ void SceneManager::LoadGlobalLigths()
     //POINT
     for (int i = 0; i < ContentManager::MAX_POINT_LIGHTS; i++)
     {
-        ContentManager::AddPointLight(i);
-        ContentManager::PointLights[std::to_string(i)]->SetColor(pointColor);
-        ContentManager::PointLights[std::to_string(i)]->SetPosition(pointPos);
+        PointLight* l = ContentManager::AddPointLight(i);
+        l->SetColor(pointColor);
+        l->SetPosition(pointPos);
         pointPos.x +=20;
-        GlobalLights.push_back(ContentManager::PointLights[std::to_string(i)]);
+        GlobalLights.push_back(l);
     }
 
     //DIR
@@ -191,12 +218,13 @@ void SceneManager::LoadGlobalLigths()
     }
 }
 
-void SceneManager::InitScene()
+void SceneManager::InitScene(Window& window)
 {
+    this->window = &window;
     InitHierarchyStructs();
     LoadEmptyTreeBasedOnLevels();
     LoadShaderSingletons();
-    LoadCamera();
+    LoadCameraAndControllers();
     LoadGlobalLigths();
     LoadProjectionMatrix();
     InitFramebuffer();
@@ -208,7 +236,7 @@ void SceneManager::InitScene()
     FillSceneTree(RootNode);
 }
 
-void SceneManager::LoadCamera()
+void SceneManager::LoadCameraAndControllers()
 {
     glm::vec3 mainCameraPos = glm::vec3(0.0f, 0.0f, 3.0f);
     glm::vec3 mapCameraPos = glm::vec3(0.0f, 50.0f, 3.0f);
@@ -222,6 +250,9 @@ void SceneManager::LoadCamera()
     Camera* SecondCamera = new Camera(mapCameraPos, mapCameraFront, camUp);
     ContentManager::AddCamera(BaseCamera, "main");
     ContentManager::AddCamera(SecondCamera, "second");
+
+    ContentManager::AddController("main");
+    ContentManager::Controllers["main"]->windowReference = ContentManager::mainWindow;
 }
 
 void SceneManager::LoadEmptyTreeBasedOnLevels()
@@ -245,8 +276,6 @@ void SceneManager::AddNode(SceneNode* node, int level)
 
 void SceneManager::FillSceneTree(SceneNode* node)
 {
-    ContentManager::AddController("main");
-    ContentManager::Controllers["main"]->windowReference = ContentManager::mainWindow;
     node->AttatchController(ContentManager::Controllers["main"]);
 
     for (int i = 0; i < GlobalLights.size(); i++)
@@ -254,35 +283,45 @@ void SceneManager::FillSceneTree(SceneNode* node)
         node->AttatchLight(GlobalLights[i]);
     }
 
-    for (auto* m : ContentManager::Entities[node->level])
+    for (auto* m : ContentManager::Entities[node->GetNodeLevel()])
     {
         node->AttatchEntity(m);
     }
 
     node->SetShaderMap(RootShaderMap);
 
-    if (node->children.size() > 0)
+    if (node->GetChildren().size() > 0)
     {
-        for (int i = 0; i < node->children.size(); i++)
+        for (int i = 0; i < node->GetChildren().size(); i++)
         {
-            FillSceneTree(node->children.at(i));
+            FillSceneTree(node->GetChildren().at(i));
         }
     }
 }
 
 void SceneManager::InitFramebuffer()
 {
+    //Regular FBO to create post process effects
     ContentManager::GlobalRenderer = new Renderer();
     ContentManager::GlobalRenderer->InitFrameBuffer();
     ContentManager::GlobalRenderer->InitRenderBuffer(ContentManager::FRAMEBUFFER_SCREEN_SIZE_X, ContentManager::FRAMEBUFFER_SCREEN_SIZE_Y);
     ContentManager::GlobalRenderer->InitFramebufferTexture();
 
-    ContentManager::GlobalRenderer->InitEnviromentFramebuffer();
-    ContentManager::GlobalRenderer->InitEnviromentRenderbuffer();
-    ContentManager::GlobalRenderer->InitEnviromentMapTexture();
+    //Shadowmap FBO
+    ContentManager::GlobalRenderer->InitDepthMapFbo();
+    ContentManager::GlobalRenderer->BindDepthMapFramebuffer();
+    ContentManager::GlobalRenderer->InitDepthMapTexture();
+    ContentManager::GlobalRenderer->AttatchDepthMapToFramebuffer();
+    ContentManager::GlobalRenderer->UnbindFramebuffer();
 
+    //Enviroment Map FBO
+    //ContentManager::GlobalRenderer->InitEnviromentFramebuffer();
+    //ContentManager::GlobalRenderer->InitEnviromentRenderbuffer();
+    //ContentManager::GlobalRenderer->InitEnviromentMapTexture();
+
+    //To debug or create a small quad effect viewer:
     ContentManager::GlobalRenderer->InitFrameBufferScreenQuad();
-    ContentManager::GlobalRenderer->AttatchEnviromentMapToFramebuffer();
+    //ContentManager::GlobalRenderer->AttatchEnviromentMapToFramebuffer();
 }
 
 void SceneManager::SetGlobalLightUniforms(Shader& shader)
@@ -325,7 +364,13 @@ void SceneManager::RenderSceneOnEnviromentMap(glm::vec3 modelOrigin)
         ContentManager::GlobalRenderer->GetEnviromentMapTexture()->SetCubemapFaceToRenderOn(i);
         glClearColor(0, 0, 0, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+
+        //Deactivate reflective object to get a clean enviroment map
+        DynamicReflectiveObject->SetModelIsActive(false);
+
         RootNode->UpdateNode(false, true, view);
+
+        DynamicReflectiveObject->SetModelIsActive(true);
 
         if (!ContentManager::GlobalRenderer->screnShotTaken)
         {
@@ -363,59 +408,157 @@ void SceneManager::RenderSceneOnEnviromentMap(glm::vec3 modelOrigin)
     glViewport(0, 0, ContentManager::FRAMEBUFFER_SCREEN_SIZE_X, ContentManager::FRAMEBUFFER_SCREEN_SIZE_Y);
 }
 
-void SceneManager::RenderScene(Window& window)
+void SceneManager::DrawShadowMap()
 {
-    //Input updates
+    Shader* shader = RootShaderMap[eRenderMode::ShadowMap_Debug];
+    shader->Activate();
+    shader->SetUniformMatrix4fv("lightSpaceMatrix", ContentManager::LightSpaceMatrix);
+
+    glViewport(0, 0, ContentManager::SHADOWMAP_RESOLUTION, ContentManager::SHADOWMAP_RESOLUTION);
+    ContentManager::GlobalRenderer->BindDepthMapFramebuffer();
+    glClear(GL_DEPTH_BUFFER_BIT);
+
+    glCullFace(GL_FRONT); //Prevent Peter Pan effect on shadows
+    ContentManager::GlobalRenderer->RenderAllEntities(shader);
+    glCullFace(GL_BACK);
+
+    ContentManager::GlobalRenderer->UnbindFramebuffer();
+
+
+    glViewport(0, 0, ContentManager::FRAMEBUFFER_SCREEN_SIZE_X, ContentManager::FRAMEBUFFER_SCREEN_SIZE_Y);
+}
+
+void SceneManager::UpdateSceneComponents()
+{
     ContentManager::GetGlobalRenderMode(ContentManager::Controllers["main"]);
     ContentManager::Controllers["main"]->GetMouseScreenPos();
     ContentManager::Controllers["main"]->GetInput();
     ContentManager::GlobalRenderer->GetInput();
+}
 
+void SceneManager::DrawToFramebuffer()
+{
     //First pass
     ContentManager::GlobalRenderer->BindFrameBuffer();
     ContentManager::GlobalRenderer->AttatchTextureToFramebuffer();
 
-    glEnable(GL_DEPTH_TEST);
-    window.GL_ClearBuffers(0, 0, 0, 1.0f); //glClear Color, Stencil and Depth buffer
-     
+    this->window->GL_ClearBuffers(0, 0, 0, 1.0f); //glClear Color, Stencil and Depth buffer
+
     //Draw to framebuffer texture
     RootNode->UpdateNode(false, false);
 
     //Clear and unbind the fbo
     ContentManager::GlobalRenderer->UnbindFramebuffer();
 
-    window.GL_ClearBuffers(0, 0, 0, 1.0f); //glClear Color, Stencil and Depth buffer
+    this->window->GL_ClearBuffers(0, 0, 0, 1.0f); //glClear Color, Stencil and Depth buffer
+}
 
+void SceneManager::DrawToEnviromentMap()
+{
     //Second pass: Enviroment map - Render the scene 6x  
-    //ContentManager::GlobalRenderer->BindEnviromentFramebuffer();
+    ContentManager::GlobalRenderer->BindEnviromentFramebuffer();
 
-   // RenderSceneOnEnviromentMap(DynamicReflectiveObject->GetWorldPosition()); //Render scene 6x
+    RenderSceneOnEnviromentMap(DynamicReflectiveObject->GetWorldPosition()); //Render scene 6x
 
     //Clear and unbind the fbo
-    //ContentManager::GlobalRenderer->UnbindEnviromentFramebuffer();
-   // window.GL_ClearBuffers(0, 0, 0, 1.0f); //glClear Color, Stencil and Depth buffer
+    ContentManager::GlobalRenderer->UnbindEnviromentFramebuffer();
+    this->window->GL_ClearBuffers(0, 0, 0, 1.0f); //glClear Color, Stencil and Depth buffer
+}
 
+void SceneManager::DrawScene()
+{
     //Draw Scene nodes recursively:
     RootNode->UpdateNode(true, false);
+}
 
+void SceneManager::DrawRotatingModel()
+{
 
     glClear(GL_DEPTH_BUFFER_BIT);
 
     //Render rotating model
     ContentManager::GlobalRenderer->RenderDisplayModel(ContentManager::Shaders[eRenderMode::ModelDisplay]);
 
-    glDisable(GL_DEPTH_TEST);
+}
 
+void SceneManager::DrawPostProcessTexture()
+{
     //Draw post processing texture
     ContentManager::GlobalRenderer->RenderFramebuffer(*ContentManager::Shaders[eRenderMode::PostProcessing]);
 }
 
+void SceneManager::UpdateShadowMapView()
+{
+    glm::mat4 lightProjection = glm::ortho(-10.0f, 10.0f, -10.0f, 10.0f, 1.f, 20.5f);
+
+    //Simple algorithm to update the light frustrum:
+    glm::vec3 lightViewPosition = glm::vec3(7, 8, 1);
+
+    float lightTileSize = 5.f;
+
+    ////Only X and Z to move on a flat surface
+    //int currentTileX = ContentManager::Cameras["main"]->CameraPos.x / lightTileSize;
+    //int currentTileZ = ContentManager::Cameras["main"]->CameraPos.y / lightTileSize;
+
+    //lightViewPosition.x += (currentTileX *= lightTileSize);
+    //lightViewPosition.z += (currentTileZ *= lightTileSize);
+    //
+
+    glm::mat4 lightView = glm::lookAt(
+        lightViewPosition, // try to update the light frustrum with the current camera pos?
+        ContentManager::DirectionalLights["0"]->GetDirection(),
+        glm::vec3(0, 1, 0)
+    );
+
+    ContentManager::LightSpaceMatrix = lightProjection * lightView;
+}
+
+void SceneManager::RenderScene()
+{
+    //Input updates
+    UpdateSceneComponents();
+
+    UpdateShadowMapView();
+
+    DrawShadowMap();
+
+    DrawToFramebuffer();
+    
+   // DrawToEnviromentMap();
+
+    DrawScene();
+
+    DrawRotatingModel();
+
+    glDisable(GL_DEPTH_TEST);
+    DrawPostProcessTexture();
+    glEnable(GL_DEPTH_TEST);
+}
+
+
+
 void SceneManager::LoadProjectionMatrix()
 {
+    float near_plane = 0.1f, far_plane = 6000.f;
+
+    //Camera Projection
     Projection = glm::mat4(1.0f);
-    Projection = glm::perspective(glm::radians(45.0f), (float)ContentManager::FRAMEBUFFER_SCREEN_SIZE_X / ContentManager::FRAMEBUFFER_SCREEN_SIZE_Y, 0.1f, 6000.f);
-    //Cubemap aspect ration and projection: 1:1, 90 radians
-    //Maybe: Try to render using only model / view matrix, without projection!
+
+    Projection = glm::perspective(glm::radians(45.0f), (float)ContentManager::FRAMEBUFFER_SCREEN_SIZE_X / ContentManager::FRAMEBUFFER_SCREEN_SIZE_Y, near_plane, far_plane);
+
+
+    //Light Projection
+    glm::mat4 lightProjection = glm::ortho(-10.0f, 10.0f, -10.0f, 10.0f, 1.f, 9.5f);
+
+    glm::mat4 lightView = glm::lookAt(
+        glm::vec3(7, 10, 1),
+        ContentManager::DirectionalLights["0"]->GetDirection(),
+        glm::vec3(0, 1, 0)
+    );
+
+    ContentManager::LightSpaceMatrix = lightProjection * lightView;
+
+    //Cubemap aspect ratio and projection: 1:1, 90 radians
 }
 
 void SceneManager::InitHierarchyStructs()

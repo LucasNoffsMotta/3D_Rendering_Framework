@@ -29,37 +29,40 @@ private:
     void InitInstancesTranslations(float offSet);
     std::vector<Vertex> LoadCustomPrimitiveMesh(ePrimitive primitive, float uvFactor);
 
-
-
-    
-
-
     std::vector<Texture> loadMaterialTextures(aiMaterial* mat, aiTextureType type, eTextureType eType);
+
+    float Roll = 0.f;
+    bool isActive = true;
+
+
 
 
 public:
     float Pitch = 0.f;
     float Yaw = 270.f;
-    float Roll = 0.f;
 
     Model(const char* path)
     {
         loadModel(path);
     }
 
+
+    bool& GetModelIsActive() { return this->isActive; };
+    void SetModelIsActive(bool isActive) { this->isActive = isActive; };
     Model();
     void Load2DQuadTextureMesh(std::string filePath, float uvFactor);
-    void Load2DQuadTextureMesh(Texture& texture, float uvFactor);
+    void Load2DQuadTextureMesh(Texture& texture, float shinines ,float uvFactor);
     void Load3DCubeMap(Texture& texture);
     void Load3DCube(Texture& texture);
- 
+    float& GetRoll() { return this->Roll; };
     void SetNewTexturelForSingleMesh(int meshIndex, int textureIndex, Texture& newTexture);
     void PushNewTexture(Texture& newTexture);
     //void SetFramebufferTexture(Texture& texture);
     bool useInstanced;
     void Draw(Shader& shader);
-    void DrawInstanced(Shader& shader, int amount);
     void CreateInstancedModelMatrices(int amount);
+
+    std::vector<Mesh>& GetMeshes();
 
     void RotatePitch(float offSet);
     void RotateYaw(float offSet);
