@@ -108,6 +108,11 @@ float ShadowCalculation(vec4 fragPosLightSpace, vec3 lightDir)
 	float bias = max(0.05 * (1.0 - dot(fs_in.FragmentShader_Normal, lightDir)), 0.005);  
 	float shadow = currentDepth - bias > closestDepth  ? 1.0 : 0.0;  
 
+	if (projCoords.z > 1.f)
+	{
+		shadow = 0.f;
+	}
+
 	if (material.castShadow) return shadow;
 	else
 	{
@@ -134,8 +139,6 @@ vec3 GetDirLight(vec3 Normal, vec3 viewDir, vec4 diffuseColor, vec3 specularColo
 
 	//Shadow
 	float shadow = ShadowCalculation(fs_in.FragPosLightSpace, lightDir);
-
-
 
 	if (!material.useColor) {
 

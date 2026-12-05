@@ -48,7 +48,7 @@ public:
 	static const int SCR_WIDTH = 1800;
 	static const int SCR_HEIGHT = 1800;
 
-	static const int SHADOWMAP_RESOLUTION = 1024;
+	static const int SHADOWMAP_RESOLUTION = 2048;
 
 	static int GLOBAL_ENTITY_ID_COUNTER;
 	

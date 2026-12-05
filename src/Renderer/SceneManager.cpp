@@ -136,6 +136,7 @@ void SceneManager::LoadModelsAndSetPositions()
 
     grassModel->SetUseInstanced(100000, 0.5);
     tree->SetUseInstanced(1000, 4);
+    tree->PushNewTexture(*ContentManager::GlobalRenderer->GetShadowMapTexture());
 
     /*
     *  ENTITIES
@@ -145,7 +146,7 @@ void SceneManager::LoadModelsAndSetPositions()
   // ContentManager::CreateEntity(NO_STENCIL_TEST, testCube, sceneOrigin, glm::vec3(1), 0, false, false);
     ContentManager::CreateEntity(NO_STENCIL_TEST, floor, sceneOrigin, glm::vec3(1000), 90, false, false);
     ContentManager::CreateEntity(NO_STENCIL_TEST, carModel, glm::vec3(7, 2.0, 1), glm::vec3(1), 0, false, false);
-  //  ContentManager::CreateEntity(NO_STENCIL_TEST, tree, glm::vec3(14, 1.0, 1), glm::vec3(1), 270, false, false);
+    //ContentManager::CreateEntity(NO_STENCIL_TEST, tree, glm::vec3(14, 1.0, 1), glm::vec3(1), 270, false, false);
 
    // ContentManager::CreateEntity(TRANSLUCID, transparentWindow, glm::vec3(10, 2, 1), glm::vec3(1), 0, false, true);
   //  ContentManager::CreateEntity(TRANSLUCID, transparentWindow, glm::vec3(13, 2, 1), glm::vec3(1), 0, false, true);
@@ -415,9 +416,14 @@ void SceneManager::DrawShadowMap()
     glViewport(0, 0, ContentManager::SHADOWMAP_RESOLUTION, ContentManager::SHADOWMAP_RESOLUTION);
     ContentManager::GlobalRenderer->BindDepthMapFramebuffer();
     glClear(GL_DEPTH_BUFFER_BIT);
+
+    glCullFace(GL_FRONT); //Prevent Peter Pan effect on shadows
     ContentManager::GlobalRenderer->RenderAllEntities(shader);
-    //ContentManager::GlobalRenderer->ScreenShot(std::string("D:/Projetos/c++/OpenGL/VoidEngine/src/shadowmap.png").c_str(), ContentManager::mainWindow);
+    glCullFace(GL_BACK);
+
     ContentManager::GlobalRenderer->UnbindFramebuffer();
+
+
     glViewport(0, 0, ContentManager::FRAMEBUFFER_SCREEN_SIZE_X, ContentManager::FRAMEBUFFER_SCREEN_SIZE_Y);
 }
 
@@ -484,8 +490,21 @@ void SceneManager::UpdateShadowMapView()
 {
     glm::mat4 lightProjection = glm::ortho(-10.0f, 10.0f, -10.0f, 10.0f, 1.f, 20.5f);
 
+    //Simple algorithm to update the light frustrum:
+    glm::vec3 lightViewPosition = glm::vec3(7, 8, 1);
+
+    float lightTileSize = 5.f;
+
+    ////Only X and Z to move on a flat surface
+    //int currentTileX = ContentManager::Cameras["main"]->CameraPos.x / lightTileSize;
+    //int currentTileZ = ContentManager::Cameras["main"]->CameraPos.y / lightTileSize;
+
+    //lightViewPosition.x += (currentTileX *= lightTileSize);
+    //lightViewPosition.z += (currentTileZ *= lightTileSize);
+    //
+
     glm::mat4 lightView = glm::lookAt(
-        glm::vec3(7, 10, 1),
+        lightViewPosition, // try to update the light frustrum with the current camera pos?
         ContentManager::DirectionalLights["0"]->GetDirection(),
         glm::vec3(0, 1, 0)
     );
