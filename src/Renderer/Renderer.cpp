@@ -139,33 +139,6 @@ void Renderer::GetAllLoadedModels()
     }
 }
 
-void Renderer::GetInput()
-{
-    if (ContentManager::Controllers["main"]->Inputs[eInput::Space_Bar])
-    {
-        if (currentDisplayedModelIndex + 1 >= DisplayModels.size()) currentDisplayedModelIndex = 0;
-
-        else
-        {
-            currentDisplayedModelIndex += 1;
-        }   
-    }
-
-
-    if (ContentManager::Controllers["main"]->Inputs[eInput::Enter])
-    {
-        /*if (DisplayModels.at(currentDisplayedModelIndex))
-        {
-            Model* model = DisplayModels.at(currentDisplayedModelIndex);
-            ContentManager::CreateEntity(eHierarchyLevel::NO_STENCIL_TEST, model, ContentManager::Cameras["main"]->CameraPos, glm::vec3(1), 0, false, false);
-            ContentManager::newEntityAdded = true;
-            return;
-        }*/
-
-        ScreenShot(("D:/Projetos/c++/OpenGL/VoidEngine/src/print_" + std::to_string(screenShotTaken) + ".png").c_str(), ContentManager::mainWindow);
-        screenShotTaken++;
-    }
-}
 
 void Renderer::InitFrameBuffer()
 {
@@ -228,7 +201,6 @@ void Renderer::AttatchDepthMapToFramebuffer()
     shadowMapTexture->AttatchDepthMapToFramebuffer();
 }
 
-
 void Renderer::RenderAllEntities(Shader* shader)
 {
     for (auto i = ContentManager::EntitiesByID.begin(); i != ContentManager::EntitiesByID.end(); i++)
@@ -245,7 +217,6 @@ void Renderer::RenderAllEntities(Shader* shader)
         }
     }
 }
-
 
 void Renderer::InitUniformBufferObjects()
 {
@@ -292,8 +263,6 @@ void Renderer::SetShadersBindingPointToUseUniformBuffer()
     glUniformBlockBinding(ContentManager::Shaders[eRenderMode::FullRender]->Id, ubo_FullRender_DirLight, 1);
     glUniformBlockBinding(ContentManager::Shaders[eRenderMode::SkyBox]->Id, ubo_SkyBox_DirLight, 1);
     glUniformBlockBinding(ContentManager::Shaders[eRenderMode::FullRender_Instanced]->Id, ubo_Instanced_DirLight, 1);
-
-
 }
 
 void Renderer::FillUboMatricesProjection(glm::mat4 projection)

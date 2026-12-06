@@ -365,8 +365,9 @@ std::vector<Vertex> Model::LoadCustomPrimitiveMesh(ePrimitive primitive, float u
 }
 
 
-void Model::Load3DCube(Texture& texture)
+void Model::Load3DCube(const char* texturePath)
 {
+    Texture texture = Texture(texturePath);
     std::vector<Vertex> vertices = LoadCustomPrimitiveMesh(ePrimitive::Cube, 1);
     std::vector<unsigned int> indices;
 
@@ -449,8 +450,8 @@ void Model::InitInstancesTranslations(float offSet)
     int mapSizeX = std::sqrt(instancesAmmount);
     int mapSizeZ = std::sqrt(instancesAmmount);
 
-    int min = 1;
-    int max = 2;
+    int min = 10;
+    int max = 20;
 
     for (int i = 0; i < instancesAmmount; i++)
     {

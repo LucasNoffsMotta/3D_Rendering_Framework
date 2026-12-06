@@ -7,9 +7,9 @@
 class PointLight : public BaseLight
 {
 private:
-	float constant = 1;
-	float linear = 0.09;
-	float quadratic = 0.032;
+	float constant = 1.f;
+	float linear = 0.09f;
+	float quadratic = 0.032f;
 
 public:
 

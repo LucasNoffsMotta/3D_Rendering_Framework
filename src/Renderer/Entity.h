@@ -67,7 +67,6 @@ public:
 	void Rotate(float angle);
 	glm::vec3 GetDirection();
 	void SetDisplayNormalsMode(bool displayNormals);
-	void FixModelRotationOnLoad(glm::vec3 axis, float offeset);
 	void SetWorldPosition(glm::vec3& newPos);
 	void SetScale(glm::vec3& newScale);
 	glm::vec3 GetWorldPosition();

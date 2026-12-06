@@ -8,7 +8,6 @@
 #include "../Helper/eRenderMode.h"
 #include "../Helper/ContentManager.h"
 
-//struct HierarchyLevel;
 
 class SceneNode
 {
@@ -35,8 +34,6 @@ private:
 	void SetRenderModeOnMainShader(eRenderMode mode, Shader* mainShader);
 
 public:
-
-
 	void SetShaderMap(std::unordered_map<eRenderMode, Shader*>& parentMap);
 	Shader* QueryShader(eRenderMode mode);
 	std::vector<SceneNode*>& GetChildren() { return this->children; };

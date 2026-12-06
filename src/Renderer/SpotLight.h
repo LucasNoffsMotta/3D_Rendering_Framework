@@ -6,9 +6,9 @@ class SpotLight : public BaseLight
 {
 private:
 
-	float constant = 1;
-	float linear = 0.09;
-	float quadratic = 0.032;
+	float constant = 1.f;
+	float linear = 0.09f;
+	float quadratic = 0.032f;
 	float innerCutOff = glm::cos(glm::radians(15.5f));
 	float outerCutoff = glm::cos(glm::radians(35.0f));
 	glm::vec3 direction = glm::vec3(1);

@@ -45,9 +45,9 @@ private:
 	Texture* enviromentMapTexture;
 
 	std::vector<Model*> DisplayModels;
-	glm::vec3 ModelDisplayPos = glm::vec3(-1.7,-0.7,0);
-	glm::vec3 ModelDisplayScale = glm::vec3(0.1);
-	glm::mat4 ModelDisplayView = glm::mat4(1);
+	glm::vec3 ModelDisplayPos = glm::vec3(-1.7f,-0.7f,0.f);
+	glm::vec3 ModelDisplayScale = glm::vec3(0.1f);
+	glm::mat4 ModelDisplayView = glm::mat4(1.f);
 	float ModelDisplayRotationOffset = 0.f;
 	int currentDisplayedModelIndex = 0;
 	int screenShotTaken = 0;
@@ -66,7 +66,7 @@ public:
 	void GetAllLoadedModels();
 
 	//void GetInput(SceneNode* nodeToAttatch);
-	void GetInput();
+
 
 	//Uniform buffers
 	void InitUniformBufferObjects();

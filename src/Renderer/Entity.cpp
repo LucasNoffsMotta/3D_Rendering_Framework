@@ -84,8 +84,8 @@ Model* Entity::GetModel()
 
 glm::mat4 Entity::RotateMatrix(glm::mat4& modelMatrix)
 {
-    float pitch = glm::radians(this->model->Pitch);
-    float yaw = glm::radians(this->model->Yaw); 
+    float pitch = glm::radians(this->model->GetPitch());
+    float yaw = glm::radians(this->model->GetYaw()); 
     float roll = glm::radians(this->model->GetRoll());
 
     Front.x = cos(yaw * cos(pitch));
@@ -117,18 +117,6 @@ void Entity::Rotate(float angle)
 }
 
 
-void Entity::FixModelRotationOnLoad(glm::vec3 axis, float offSet)
-{
-    this->model->RotateYaw(offSet);
-
-    float pitch = glm::radians(this->model->Pitch);
-    float yaw = glm::radians(this->model->Yaw);
-    float roll = glm::radians(this->model->GetRoll());
-
-    modelMatrix = glm::rotate(modelMatrix, yaw, -YawAxis);
-    modelMatrix = glm::rotate(modelMatrix, pitch, PitchAxis);
-    modelMatrix = glm::rotate(modelMatrix, roll, RollAxis);
-}
 
 int Entity::GetID()
 {

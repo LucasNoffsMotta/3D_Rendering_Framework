@@ -30,3 +30,6 @@ build/
 # Arquivos temporários
 *.tmp
 *.cache
+
+*.jpg
+*.png

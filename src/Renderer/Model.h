@@ -32,14 +32,15 @@ private:
     std::vector<Texture> loadMaterialTextures(aiMaterial* mat, aiTextureType type, eTextureType eType);
 
     float Roll = 0.f;
+    float Pitch = 0.f;
+    float Yaw = 270.f;
     bool isActive = true;
 
 
 
 
 public:
-    float Pitch = 0.f;
-    float Yaw = 270.f;
+
 
     Model(const char* path)
     {
@@ -53,8 +54,12 @@ public:
     void Load2DQuadTextureMesh(std::string filePath, float uvFactor);
     void Load2DQuadTextureMesh(Texture& texture, float shinines ,float uvFactor);
     void Load3DCubeMap(Texture& texture);
-    void Load3DCube(Texture& texture);
+    void Load3DCube(const char* texturePath);
+
     float& GetRoll() { return this->Roll; };
+    float& GetYaw() { return this->Yaw; };
+    float& GetPitch() { return this->Pitch; };
+
     void SetNewTexturelForSingleMesh(int meshIndex, int textureIndex, Texture& newTexture);
     void PushNewTexture(Texture& newTexture);
     //void SetFramebufferTexture(Texture& texture);

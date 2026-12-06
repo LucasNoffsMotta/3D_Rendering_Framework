@@ -167,7 +167,7 @@ void SceneNode::SetModelMatrixAndCallDraw(Entity* entity, Shader* shader, glm::v
 	shader->SetUniform3fv("viewPos", ContentManager::Cameras["main"]->CameraPos);
 
 	//Set light view matrix for shadow render:
-	shader->SetUniformMatrix4fv("lightSpaceMatrix", ContentManager::LightSpaceMatrix);
+	shader->SetUniformMatrix4fv("lightSpaceMatrix", ContentManager::DirectionalLights["0"]->GetLightSpaceMatrix());
 
 	entity->Draw(shader);
 
