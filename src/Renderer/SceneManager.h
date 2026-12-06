@@ -56,7 +56,6 @@ private:
 	void DrawScene();
 	void DrawRotatingModel();
 	void DrawPostProcessTexture();
-	void UpdateShadowMapView();
 
 
 

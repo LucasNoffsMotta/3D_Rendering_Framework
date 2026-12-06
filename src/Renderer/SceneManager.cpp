@@ -85,19 +85,19 @@ void SceneManager::LoadModelsAndSetPositions()
     specularFloor.SetTextureType(eTextureType::Specular);
     floor->PushNewTexture(specularFloor);
     floor->PushNewTexture(*ContentManager::GlobalRenderer->GetShadowMapTexture());
-    carModel->PushNewTexture(*ContentManager::GlobalRenderer->GetShadowMapTexture());
+
 
     /*
     *  END OF TEXTURED FLOOR!
     */
-
+    carModel->PushNewTexture(*ContentManager::GlobalRenderer->GetShadowMapTexture());
     Model* transparentWindow = new Model();
     Model* frameBufferTestModel = new Model();
     Model* skyBoxCube = new Model();
 
     Model* testCube = new Model();
-    Texture t = Texture("res/textures/grass_floor.jpg"); 
-    testCube->Load3DCube(t);
+
+    testCube->Load3DCube("res/textures/grass_floor.jpg");
 
     Texture sky = Texture();
     sky.CreateCubemapTexture("res/textures/skybox");
@@ -143,10 +143,10 @@ void SceneManager::LoadModelsAndSetPositions()
     */
 
 
-    DynamicReflectiveObject = ContentManager::CreateEntity(NO_STENCIL_TEST, testCube, glm::vec3(7, 2.0, 1), glm::vec3(1), 0, false, false);
+    ContentManager::CreateEntity(NO_STENCIL_TEST, testCube, glm::vec3(7, 2.0, 1), glm::vec3(1), 0, false, false);
     ContentManager::CreateEntity(NO_STENCIL_TEST, floor, sceneOrigin, glm::vec3(1000), 90, false, false);
     ContentManager::CreateEntity(NO_STENCIL_TEST, carModel, glm::vec3(7, 2.0, 1), glm::vec3(1), 0, false, false);
-    //ContentManager::CreateEntity(NO_STENCIL_TEST, tree, glm::vec3(14, 1.0, 1), glm::vec3(1), 270, false, false);
+    ContentManager::CreateEntity(NO_STENCIL_TEST, tree, glm::vec3(14, 1.0, 1), glm::vec3(1), 270, false, false);
 
    // ContentManager::CreateEntity(TRANSLUCID, transparentWindow, glm::vec3(10, 2, 1), glm::vec3(1), 0, false, true);
   //  ContentManager::CreateEntity(TRANSLUCID, transparentWindow, glm::vec3(13, 2, 1), glm::vec3(1), 0, false, true);
@@ -166,10 +166,9 @@ void SceneManager::LoadModelsAndSetPositions()
     {
         if (GlobalLights[i]->GetLightType() == eLightType::Point)
         {
-            ContentManager::CreateEntity(NO_STENCIL_TEST, pointLightModel, GlobalLights[i]->GetWorldPosition(), glm::vec3(0.4), 90, false, false);
+            ContentManager::CreateEntity(NO_STENCIL_TEST, pointLightModel, GlobalLights[i]->GetWorldPosition(), glm::vec3(0.4f), 90.f, false, false);
         }
     }
-
 }
 
 void SceneManager::LoadGlobalLigths()
@@ -200,6 +199,7 @@ void SceneManager::LoadGlobalLigths()
         ContentManager::DirectionalLights[std::to_string(i)]->SetSpecular(spec);
         ContentManager::DirectionalLights[std::to_string(i)]->SetDiffuse(diff);
         ContentManager::DirectionalLights[std::to_string(i)]->SetAmbient(ambient);
+        ContentManager::DirectionalLights[std::to_string(i)]->SetCastShadows(true);
         GlobalLights.push_back(ContentManager::DirectionalLights[std::to_string(i)].get());
     }
 
@@ -298,6 +298,10 @@ void SceneManager::FillSceneTree(SceneNode* node)
         }
     }
 }
+
+
+//Should refactor this?
+//Doing too much
 
 void SceneManager::InitFramebuffer()
 {
@@ -412,7 +416,7 @@ void SceneManager::DrawShadowMap()
 {
     Shader* shader = RootShaderMap[eRenderMode::ShadowMap_Debug];
     shader->Activate();
-    shader->SetUniformMatrix4fv("lightSpaceMatrix", ContentManager::LightSpaceMatrix);
+    shader->SetUniformMatrix4fv("lightSpaceMatrix", ContentManager::DirectionalLights["0"]->GetLightSpaceMatrix());
 
     glViewport(0, 0, ContentManager::SHADOWMAP_RESOLUTION, ContentManager::SHADOWMAP_RESOLUTION);
     ContentManager::GlobalRenderer->BindDepthMapFramebuffer();
@@ -433,7 +437,6 @@ void SceneManager::UpdateSceneComponents()
     ContentManager::GetGlobalRenderMode(ContentManager::Controllers["main"]);
     ContentManager::Controllers["main"]->GetMouseScreenPos();
     ContentManager::Controllers["main"]->GetInput();
-    ContentManager::GlobalRenderer->GetInput();
 }
 
 void SceneManager::DrawToFramebuffer()
@@ -487,38 +490,11 @@ void SceneManager::DrawPostProcessTexture()
     ContentManager::GlobalRenderer->RenderFramebuffer(*ContentManager::Shaders[eRenderMode::PostProcessing]);
 }
 
-void SceneManager::UpdateShadowMapView()
-{
-    glm::mat4 lightProjection = glm::ortho(-10.0f, 10.0f, -10.0f, 10.0f, 1.f, 20.5f);
-
-    //Simple algorithm to update the light frustrum:
-    glm::vec3 lightViewPosition = glm::vec3(7, 8, 1);
-
-    float lightTileSize = 5.f;
-
-    ////Only X and Z to move on a flat surface
-    //int currentTileX = ContentManager::Cameras["main"]->CameraPos.x / lightTileSize;
-    //int currentTileZ = ContentManager::Cameras["main"]->CameraPos.y / lightTileSize;
-
-    //lightViewPosition.x += (currentTileX *= lightTileSize);
-    //lightViewPosition.z += (currentTileZ *= lightTileSize);
-    //
-
-    glm::mat4 lightView = glm::lookAt(
-        lightViewPosition, // try to update the light frustrum with the current camera pos?
-        ContentManager::DirectionalLights["0"]->GetDirection(),
-        glm::vec3(0, 1, 0)
-    );
-
-    ContentManager::LightSpaceMatrix = lightProjection * lightView;
-}
 
 void SceneManager::RenderScene()
 {
     //Input updates
     UpdateSceneComponents();
-
-    UpdateShadowMapView();
 
     DrawShadowMap();
 
@@ -543,22 +519,7 @@ void SceneManager::LoadProjectionMatrix()
 
     //Camera Projection
     Projection = glm::mat4(1.0f);
-
     Projection = glm::perspective(glm::radians(45.0f), (float)ContentManager::FRAMEBUFFER_SCREEN_SIZE_X / ContentManager::FRAMEBUFFER_SCREEN_SIZE_Y, near_plane, far_plane);
-
-
-    //Light Projection
-    glm::mat4 lightProjection = glm::ortho(-10.0f, 10.0f, -10.0f, 10.0f, 1.f, 9.5f);
-
-    glm::mat4 lightView = glm::lookAt(
-        glm::vec3(7, 10, 1),
-        ContentManager::DirectionalLights["0"]->GetDirection(),
-        glm::vec3(0, 1, 0)
-    );
-
-    ContentManager::LightSpaceMatrix = lightProjection * lightView;
-
-    //Cubemap aspect ratio and projection: 1:1, 90 radians
 }
 
 void SceneManager::InitHierarchyStructs()

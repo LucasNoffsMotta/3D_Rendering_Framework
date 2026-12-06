@@ -38,7 +38,6 @@ public:
 	static eRenderMode GlobalRenderMode;
 	static ePostProcessEffect GlobalPostProcessMode;
 	static Renderer* GlobalRenderer;
-	static glm::mat4 LightSpaceMatrix;
 	static bool newEntityAdded;
 
 

@@ -24,7 +24,6 @@ ePostProcessEffect                                              ContentManager::
 bool                                                            ContentManager::newEntityAdded = false;
 bool                                                            ContentManager::IsMouseEnabled = false;
 int                                                             ContentManager::GLOBAL_ENTITY_ID_COUNTER = 0;
-glm::mat4                                                       ContentManager::LightSpaceMatrix = glm::mat4(1.f);
 
 
 

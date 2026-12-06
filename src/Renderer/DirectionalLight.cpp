@@ -33,6 +33,29 @@ glm::vec3& DirectionalLight::GetDirection()
 	return direction;
 }
 
+glm::mat4& DirectionalLight::GetLightSpaceMatrix()
+{
+	LightSpaceMatrix = glm::mat4(1.f);
+	LightSpaceMatrix = FrustrumProjection * GetView();
+	return LightSpaceMatrix;
+}
+
+glm::mat4& DirectionalLight::GetFrustrumProjection()
+{
+	return this->FrustrumProjection;
+}
+
+glm::mat4& DirectionalLight::GetView()
+{
+	View = glm::lookAt(
+		glm::vec3(7, 8, 1),
+		direction,
+		glm::vec3(0, 1, 0)
+	);
+
+	return View;
+}
+
 
 eLightType DirectionalLight::GetLightType()
 {

@@ -24,6 +24,7 @@ protected:
     glm::mat4 model = glm::mat4(1);
     glm::vec3 scale = glm::vec3(1);
     eLightType type;
+    bool castShadows = false;
     
 public:
     BaseLight();
