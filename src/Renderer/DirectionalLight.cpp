@@ -48,7 +48,7 @@ glm::mat4& DirectionalLight::GetFrustrumProjection()
 glm::mat4& DirectionalLight::GetView()
 {
 	View = glm::lookAt(
-		glm::vec3(7, 8, 1),
+		FrustrumPosition,
 		direction,
 		glm::vec3(0, 1, 0)
 	);

@@ -8,6 +8,7 @@ class DirectionalLight : public BaseLight
 private:
 	glm::vec3 direction = glm::vec3(1.f);
 	glm::mat4 FrustrumProjection = glm::ortho(-10.0f, 10.0f, -10.0f, 10.0f, 1.f, 20.5f);
+	glm::vec3 FrustrumPosition = glm::vec3(7.f, 8.f, 1.f);
 	glm::mat4 View = glm::mat4(1.f);
 	glm::mat4 LightSpaceMatrix = glm::mat4(1.f);
 	
