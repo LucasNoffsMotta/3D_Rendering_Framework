@@ -75,12 +75,6 @@ void Camera::HandleKeybordInput(InputManager* controller)
 		return;
 	}
 
-	if (controller->Inputs[eInput::Pause])
-	{
-		ContentManager::SetMouseInputMode(ContentManager::IsMouseEnabled);
-		mode = eCameraMode::Paused;
-	}
-
 	if (controller->Inputs[eInput::Arrow_Up])
 	{
 		if (mode == eCameraMode::Free) CameraPos += (MoveSpeed * CameraFront) * TimeHelper::GetDeltaTime();

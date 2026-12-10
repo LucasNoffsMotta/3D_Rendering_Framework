@@ -28,6 +28,7 @@ void EditorUI::InitUI()
     // Setup Platform/Renderer backends
     ImGui_ImplGlfw_InitForOpenGL(ContentManager::mainWindow, true);          // Second param install_callback=true will install GLFW callbacks and chain to existing ones.
     ImGui_ImplOpenGL3_Init();
+    SetUpStyle();
 }
 
 void EditorUI::ShowMainMenu()
@@ -128,6 +129,18 @@ void EditorUI::ShowMainMenu()
         ImGui::EndMenu();
     }
 
+    /*
+    *  SHADOW MAP OPTIONS
+    */
+
+    if (ImGui::BeginMenu("Shadow Map Options"))
+    {
+        ImGui::InputFloat("Light Frustrum Position X: ", &ContentManager::DirectionalLights["0"]->GetFrustrumPosition().x);
+        ImGui::InputFloat("Light Frustrum Position Y: ", &ContentManager::DirectionalLights["0"]->GetFrustrumPosition().y);
+        ImGui::InputFloat("Light Frustrum Position Z: ", &ContentManager::DirectionalLights["0"]->GetFrustrumPosition().z);
+        ImGui::EndMenu();
+    }
+
 
 
     //if (ImGui::BeginMenu("Colors"))
@@ -146,17 +159,7 @@ void EditorUI::ShowMainMenu()
     //    ImGui::EndMenu();
     //}
 
-    if (ImGui::BeginMenu("Disabled", false)) // Disabled
-    {
-        IM_ASSERT(0);
-    }
-    if (ImGui::MenuItem("Checked", NULL, true)) {}
     ImGui::Separator();
-    if (ImGui::MenuItem("Quit", "Alt+F4")) 
-    {
-        ContentManager::Cameras["main"]->SetIsPaused(false);
-        ContentManager::SetMouseInputMode(ContentManager::IsMouseEnabled);;
-    }
 }
 
 void EditorUI::ShowExampleMenuFile()
@@ -309,16 +312,67 @@ void EditorUI::ShowAppInfo()
 {
     Camera* cam = ContentManager::Cameras["main"];
     glm::vec3 camPos = cam->CameraPos;
+    if (ImGui::BeginMenu("Info"))
+    {
+        ImGui::Text(std::string("FPS: " + TimeHelper::PrintFPS()).c_str());
+        ImGui::Separator();
+        ImGui::Text(std::string("Camera X: " + std::to_string(cam->CameraPos.x)).c_str());
+        ImGui::Text(std::string("Camera Y: " + std::to_string(cam->CameraPos.y)).c_str());
+        ImGui::Text(std::string("Camera Z: " + std::to_string(cam->CameraPos.z)).c_str());
+        ImGui::Separator();
+        ImGui::Text(std::string("Camera Direction X: " + std::to_string(cam->CameraFront.x)).c_str());
+        ImGui::Text(std::string("Camera Direction Y: " + std::to_string(cam->CameraFront.y)).c_str());
+        ImGui::Text(std::string("Camera Direction Z: " + std::to_string(cam->CameraFront.z)).c_str());
+        ImGui::EndMenu();
+    }
+}
+
+void EditorUI::ShowMainMenuBar()
+{
     ImGui::BeginMainMenuBar();
-    ImGui::Text(std::string("FPS: " + TimeHelper::PrintFPS()).c_str());
-    ImGui::Separator();
-    ImGui::Text(std::string("Camera X: " + std::to_string(cam->CameraPos.x)).c_str());
-    ImGui::Text(std::string("Camera Y: " + std::to_string(cam->CameraPos.y)).c_str());
-    ImGui::Text(std::string("Camera Z: " + std::to_string(cam->CameraPos.z)).c_str());
-    ImGui::Separator();
-    ImGui::Text(std::string("Camera Direction X: " + std::to_string(cam->CameraFront.x)).c_str());
-    ImGui::Text(std::string("Camera Direction Y: " + std::to_string(cam->CameraFront.y)).c_str());
-    ImGui::Text(std::string("Camera Direction Z: " + std::to_string(cam->CameraFront.z)).c_str());
+    EditorUI::ShowAppInfo();
+    EditorUI::ShowMainMenu();
     ImGui::EndMainMenuBar();
+}
+
+void EditorUI::SetUpStyle()
+{
+    ImGuiStyle& style = ImGui::GetStyle();
+    style.Alpha = 0.8f;
+    style.FrameRounding = 3.0f;
+    style.Colors[ImGuiCol_Text] = ImVec4(0.00f, 0.00f, 0.00f, 1.00f);
+    style.Colors[ImGuiCol_TextDisabled] = ImVec4(0.60f, 0.60f, 0.60f, 1.00f);
+    style.Colors[ImGuiCol_WindowBg] = ImVec4(0.94f, 0.94f, 0.94f, 0.94f);
+    style.Colors[ImGuiCol_PopupBg] = ImVec4(1.00f, 1.00f, 1.00f, 0.94f);
+    style.Colors[ImGuiCol_Border] = ImVec4(0.00f, 0.00f, 0.00f, 0.39f);
+    style.Colors[ImGuiCol_BorderShadow] = ImVec4(1.00f, 1.00f, 1.00f, 0.10f);
+    style.Colors[ImGuiCol_FrameBg] = ImVec4(1.00f, 1.00f, 1.00f, 0.94f);
+    style.Colors[ImGuiCol_FrameBgHovered] = ImVec4(0.26f, 0.59f, 0.98f, 0.40f);
+    style.Colors[ImGuiCol_FrameBgActive] = ImVec4(0.26f, 0.59f, 0.98f, 0.67f);
+    style.Colors[ImGuiCol_TitleBg] = ImVec4(0.96f, 0.96f, 0.96f, 1.00f);
+    style.Colors[ImGuiCol_TitleBgCollapsed] = ImVec4(1.00f, 1.00f, 1.00f, 0.51f);
+    style.Colors[ImGuiCol_TitleBgActive] = ImVec4(0.82f, 0.82f, 0.82f, 1.00f);
+    style.Colors[ImGuiCol_MenuBarBg] = ImVec4(0.86f, 0.86f, 0.86f, 1.00f);
+    style.Colors[ImGuiCol_ScrollbarBg] = ImVec4(0.98f, 0.98f, 0.98f, 0.53f);
+    style.Colors[ImGuiCol_ScrollbarGrab] = ImVec4(0.69f, 0.69f, 0.69f, 1.00f);
+    style.Colors[ImGuiCol_ScrollbarGrabHovered] = ImVec4(0.59f, 0.59f, 0.59f, 1.00f);
+    style.Colors[ImGuiCol_ScrollbarGrabActive] = ImVec4(0.49f, 0.49f, 0.49f, 1.00f);
+    style.Colors[ImGuiCol_CheckMark] = ImVec4(0.26f, 0.59f, 0.98f, 1.00f);
+    style.Colors[ImGuiCol_SliderGrab] = ImVec4(0.24f, 0.52f, 0.88f, 1.00f);
+    style.Colors[ImGuiCol_SliderGrabActive] = ImVec4(0.26f, 0.59f, 0.98f, 1.00f);
+    style.Colors[ImGuiCol_Button] = ImVec4(0.26f, 0.59f, 0.98f, 0.40f);
+    style.Colors[ImGuiCol_ButtonHovered] = ImVec4(0.26f, 0.59f, 0.98f, 1.00f);
+    style.Colors[ImGuiCol_ButtonActive] = ImVec4(0.06f, 0.53f, 0.98f, 1.00f);
+    style.Colors[ImGuiCol_Header] = ImVec4(0.26f, 0.59f, 0.98f, 0.31f);
+    style.Colors[ImGuiCol_HeaderHovered] = ImVec4(0.26f, 0.59f, 0.98f, 0.80f);
+    style.Colors[ImGuiCol_HeaderActive] = ImVec4(0.26f, 0.59f, 0.98f, 1.00f);
+    style.Colors[ImGuiCol_ResizeGrip] = ImVec4(1.00f, 1.00f, 1.00f, 0.50f);
+    style.Colors[ImGuiCol_ResizeGripHovered] = ImVec4(0.26f, 0.59f, 0.98f, 0.67f);
+    style.Colors[ImGuiCol_ResizeGripActive] = ImVec4(0.26f, 0.59f, 0.98f, 0.95f);
+    style.Colors[ImGuiCol_PlotLines] = ImVec4(0.39f, 0.39f, 0.39f, 1.00f);
+    style.Colors[ImGuiCol_PlotLinesHovered] = ImVec4(1.00f, 0.43f, 0.35f, 1.00f);
+    style.Colors[ImGuiCol_PlotHistogram] = ImVec4(0.90f, 0.70f, 0.00f, 1.00f);
+    style.Colors[ImGuiCol_PlotHistogramHovered] = ImVec4(1.00f, 0.60f, 0.00f, 1.00f);
+    style.Colors[ImGuiCol_TextSelectedBg] = ImVec4(0.26f, 0.59f, 0.98f, 0.35f);
 }
 

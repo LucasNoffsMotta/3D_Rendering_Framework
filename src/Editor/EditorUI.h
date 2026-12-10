@@ -41,4 +41,8 @@ public:
 	//Show info
 	static void ShowAppInfo();
 	static void DisplayCameraInfo();
+	static void ShowMainMenuBar();
+
+	///Style
+	static void SetUpStyle();
 };

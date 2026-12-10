@@ -19,6 +19,8 @@ public:
 	void SetAmbient(glm::vec3& ambient);
 	void SetDiffuse(glm::vec3& diff);
 	void SetSpecular(glm::vec3& spec);
+	void SetFrustrumPosition(glm::vec3 newPos);
+	glm::vec3& GetFrustrumPosition();
 	glm::vec3& GetDirection() override;
 	glm::mat4& GetLightSpaceMatrix();
 	glm::mat4& GetFrustrumProjection();
