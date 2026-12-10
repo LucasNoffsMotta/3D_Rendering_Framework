@@ -104,16 +104,7 @@ void EditorUI::ShowMainMenu()
 
     if (ImGui::BeginMenu("Camera Options"))
     {
-        static bool mouseEnabled = true;
-        ImGui::MenuItem("Mouse Enabled", "", &mouseEnabled);
-        ContentManager::IsMouseEnabled = mouseEnabled;
-    
-        static float f = 10.f;
-        static int n = 0;
-        ImGui::SliderFloat("Camera Speed", &f, 0.0f, 10000.0f);
-        ContentManager::Cameras["main"]->SetMoveSpeed(f);
-
-        ImGui::InputFloat("Speed", &f, 0.1f);
+        CreateCameraOptions();
         ImGui::EndMenu();
     }
 
@@ -142,6 +133,7 @@ void EditorUI::ShowMainMenu()
     }
 
 
+  
 
     //if (ImGui::BeginMenu("Colors"))
     //{
@@ -291,8 +283,6 @@ void EditorUI::CreateEntitiesSelectionOptions()
     }
 }
 
-
-
 void EditorUI::CreateMeshReflectiveSliderOptions(Entity* entity)
 {
     for (int i = 0; i < entity->GetModel()->GetMeshes().size(); i++)
@@ -306,6 +296,23 @@ void EditorUI::CreateRotateEntityOptions(Entity* entity)
 {
     ImGui::Text(std::string("Rotate Roll angle").c_str());
     ImGui::SliderFloat(std::to_string(entity->GetID()).c_str(), &entity->GetModel()->GetRoll(), 0.f, 360.f);
+}
+
+void EditorUI::CreateCameraOptions()
+{
+    static bool mouseEnabled = true;
+    ImGui::MenuItem("Mouse Enabled", "", &mouseEnabled);
+    ContentManager::IsMouseEnabled = mouseEnabled;
+
+    static float f = 10.f;
+    static int n = 0;
+    ImGui::SliderFloat("Camera Speed", &f, 0.0f, 10000.0f);
+    ContentManager::Cameras["main"]->SetMoveSpeed(f);
+
+    ImGui::InputFloat("Speed", &f, 0.1f);
+    ImGui::SliderFloat("Field Of View: ", &ContentManager::Cameras["main"]->GetFov(), 1.f, 360.f);
+    ImGui::SliderFloat("Near Plane: ", &ContentManager::Cameras["main"]->GetNearPlane(), 1.f, 10.f);
+    ImGui::SliderFloat("Far Plane: ", &ContentManager::Cameras["main"]->GetFarPlane(), 100.f, 10000.f);
 }
 
 void EditorUI::ShowAppInfo()

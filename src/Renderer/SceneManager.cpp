@@ -143,10 +143,10 @@ void SceneManager::LoadModelsAndSetPositions()
     */
 
 
-    ContentManager::CreateEntity(NO_STENCIL_TEST, testCube, glm::vec3(7, 2.0, 1), glm::vec3(1), 0, false, false);
+    ContentManager::CreateEntity(NO_STENCIL_TEST, testCube, glm::vec3(9.f, 6.f, 1.f), glm::vec3(1.f), 0.f, false, false);
     ContentManager::CreateEntity(NO_STENCIL_TEST, floor, sceneOrigin, glm::vec3(1000), 90, false, false);
-    ContentManager::CreateEntity(NO_STENCIL_TEST, carModel, glm::vec3(7, 2.0, 1), glm::vec3(1), 0, false, false);
-    ContentManager::CreateEntity(NO_STENCIL_TEST, tree, glm::vec3(14, 1.0, 1), glm::vec3(1), 270, false, false);
+    ContentManager::CreateEntity(NO_STENCIL_TEST, carModel, glm::vec3(5.f, 2.f, 1.f), glm::vec3(1.f), 0.f, false, false);
+   // ContentManager::CreateEntity(NO_STENCIL_TEST, tree, glm::vec3(14, 1.0, 1), glm::vec3(1), 270, false, false);
 
    // ContentManager::CreateEntity(TRANSLUCID, transparentWindow, glm::vec3(10, 2, 1), glm::vec3(1), 0, false, true);
   //  ContentManager::CreateEntity(TRANSLUCID, transparentWindow, glm::vec3(13, 2, 1), glm::vec3(1), 0, false, true);
@@ -156,7 +156,7 @@ void SceneManager::LoadModelsAndSetPositions()
  //   ContentManager::CreateEntity(NO_STENCIL_TEST, grassModel, glm::vec3(1, 0.5, 1), glm::vec3(1), 90, false, true);
  //   ContentManager::CreateEntity(NO_STENCIL_TEST, pumpkin, glm::vec3(0, 6.5, 0), glm::vec3(1), 0, false, false);
  //   ContentManager::CreateEntity(NO_STENCIL_TEST, otherCube, glm::vec3(0, 2.5, 0), glm::vec3(1), 0, false, false);
-    ContentManager::CreateEntity(SKY_BOX, skyBoxCube, sceneOrigin, glm::vec3(1), 0, false, false);
+    ContentManager::CreateEntity(SKY_BOX, skyBoxCube, sceneOrigin, glm::vec3(1.f), 0.f, false, false);
 
 
     //Display normals:  Acivate the property show normals on entity
@@ -229,7 +229,7 @@ void SceneManager::InitScene(Window& window)
     LoadProjectionMatrix();
     InitFramebuffer();
     ContentManager::GlobalRenderer->InitUniformBufferObjects();
-    ContentManager::GlobalRenderer->FillUboMatricesProjection(Projection);
+    ContentManager::GlobalRenderer->FillUboMatricesProjection(ContentManager::Cameras["main"]->GetProjection());
     ContentManager::GlobalRenderer->FillUboDirLight(*ContentManager::DirectionalLights["0"]);
     LoadModelsAndSetPositions();
     ContentManager::GlobalRenderer->GetAllLoadedModels();
@@ -437,6 +437,8 @@ void SceneManager::UpdateSceneComponents()
     ContentManager::GetGlobalRenderMode(ContentManager::Controllers["main"]);
     ContentManager::Controllers["main"]->GetMouseScreenPos();
     ContentManager::Controllers["main"]->GetInput();
+    ContentManager::Cameras["main"]->CalculateProjection();
+    ContentManager::GlobalRenderer->FillUboMatricesProjection(ContentManager::Cameras["main"]->GetProjection());
 }
 
 void SceneManager::DrawToFramebuffer()
@@ -515,11 +517,7 @@ void SceneManager::RenderScene()
 
 void SceneManager::LoadProjectionMatrix()
 {
-    float near_plane = 0.1f, far_plane = 6000.f;
-
-    //Camera Projection
-    Projection = glm::mat4(1.0f);
-    Projection = glm::perspective(glm::radians(45.0f), (float)ContentManager::FRAMEBUFFER_SCREEN_SIZE_X / ContentManager::FRAMEBUFFER_SCREEN_SIZE_Y, near_plane, far_plane);
+    ContentManager::Cameras["main"]->CalculateProjection();
 }
 
 void SceneManager::InitHierarchyStructs()

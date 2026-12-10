@@ -87,12 +87,11 @@ int main()
         scene.RenderScene();
         EditorUI::StartUIFrame();
 
-        if (ContentManager::Cameras["main"]->GetIsPaused())
-        {
-            EditorUI::ShowMainMenu();
-        }
-
-        EditorUI::ShowAppInfo();
+        //if (ContentManager::Cameras["main"]->GetIsPaused())
+        //{
+        //    EditorUI::ShowMainMenu();
+        //}
+        EditorUI::ShowMainMenuBar();
         EditorUI::EndUIFrame();
 
         //Important:

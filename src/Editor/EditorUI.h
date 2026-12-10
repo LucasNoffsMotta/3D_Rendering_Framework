@@ -14,6 +14,8 @@
 static class EditorUI
 {
 public:
+
+	//Lifecycle
 	static void InitUI();
 	static void ShowMainMenu();
 	static void ShowExampleMenuFile();
@@ -32,16 +34,19 @@ public:
 	static void CreateLightLinearAttenuationOption(std::string id);
 	static void CreateLightQuadraticAttenuationOption(std::string id);
 
-
 	//Entities
 	static void CreateEntitiesSelectionOptions();
 	static void CreateMeshReflectiveSliderOptions(Entity* entity);
 	static void CreateRotateEntityOptions(Entity* entity);
 
+	//Camera
+	static void CreateCameraOptions();
+
 	//Show info
 	static void ShowAppInfo();
 	static void DisplayCameraInfo();
 	static void ShowMainMenuBar();
+
 
 	///Style
 	static void SetUpStyle();

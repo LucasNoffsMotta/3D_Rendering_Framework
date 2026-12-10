@@ -111,6 +111,31 @@ glm::mat4 Camera::CalculateView()
 	return glm::lookAt(CameraPos, CameraPos + CameraFront, CameraUp);
 }
 
+glm::mat4& Camera::GetProjection()
+{
+	return Projection;
+}
+
+float& Camera::GetFov()
+{
+	return fov;
+}
+
+float& Camera::GetNearPlane()
+{
+	return nearPlane;
+}
+
+float& Camera::GetFarPlane()
+{
+	return farPlane;
+}
+
+void Camera::CalculateProjection()
+{
+	Projection = glm::perspective(glm::radians(fov), (float)ContentManager::FRAMEBUFFER_SCREEN_SIZE_X / ContentManager::FRAMEBUFFER_SCREEN_SIZE_Y, nearPlane, farPlane);
+}
+
 bool Camera::GetIsPaused()
 {
 	return mode == eCameraMode::Paused;
